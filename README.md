@@ -39,8 +39,8 @@ jupyter lab
 | 2 | `notebooks/02_cleaning_splits.ipynb` | Task 2: cleaning, leakage-free splits, split manifest | about 2 min |
 | 3 | `notebooks/03_baselines.ipynb` | Task 3: logistic regression and tree-based baseline | about 1 min 22 s (i5-12450H, CPU) |
 | 4 | `notebooks/04_mlp.ipynb` | Task 4: MLP in PyTorch | about 3 min 44 s (i5-12450H, CPU) |
-| 5 | `notebooks/05_evaluation.ipynb` | Task 5: test-set evaluation and error analysis | to be filled in |
-| 6 | `notebooks/06_leakage.ipynb` | Task 6: naive vs clean pipeline | to be filled in |
+| 5 | `notebooks/05_evaluation.ipynb` | Task 5: test-set evaluation and error analysis | about 7 s (i5-12450H, CPU) |
+| 6 | `notebooks/06_leakage.ipynb` | Task 6: naive vs clean pipeline | about 1 min 22 s (i5-12450H, CPU) |
 
 Run each notebook top to bottom, in this order. Notebook 02 must be run before notebooks 03-06: it writes
 the preprocessed splits to `artifacts/cache/` (about 0.7 GB, not stored in Git).
