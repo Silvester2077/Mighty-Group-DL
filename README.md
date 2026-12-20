@@ -66,7 +66,7 @@ given in `src/dlc_data.py` (`FILES`).
 
 To check that your splits are the same as ours, run notebook 02 and then `git status`. The file `artifacts/split_manifest.npz` must not be listed as modified.
 
-The screenshots of Tasks 1-2 for Appendix A of the report are in `report/screenshots/`.
+The screenshots for Appendix A of the report are in `report/screenshots/`: `A1`-`A7` for Tasks 1-2, `A8`-`A15` for Tasks 3-4, and `task5_*`, `task6_*` for Tasks 5-6.
 
 ## Changes made to the data
 
@@ -107,6 +107,19 @@ Global seed: `42` (NumPy, PyTorch, scikit-learn). MLP seeds: `42, 43, 44`.
 
 Tasks 1-2 (notebooks 01-02): Intel Core i5-11400 (6 cores / 12 threads), 16 GB RAM, Windows 10. The same notebooks were also run on a laptop with an Intel Core i5-12500H and 16 GB RAM (Windows 11); the split manifest was identical.
 
-Tasks 3-4 (notebooks 03-04): Intel Core i5-12450H, see the run times in the table above.
+Tasks 3-6 (notebooks 03-06): Intel Core i5-12450H, see the run times in the table above.
 
-No GPU was used for any result.
+No GPU was used for any result. A full run of the six notebooks takes about 10 minutes.
+
+## Extra check of the boosting baseline
+
+```
+python scripts/check_boosting_iterations.py
+```
+
+Run it after notebook 03 (about 10 s). The script loads the boosting model saved by notebook 03 and scores the
+validation split after every boosting iteration. It writes `artifacts/boosting_staged_val_ap.csv` and
+`artifacts/figures/boosting_staged_val_ap.png`. It does not refit anything and never reads the test split.
+The validation PR-AUC peaks at iteration 44 (0.99983) and falls to 0.99709 at iteration 100, which explains why
+the full fit is weaker than the 200,000-row search fit. The reported Task 5 and Task 6 results were not changed;
+the finding is discussed in the report.
