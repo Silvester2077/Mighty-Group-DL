@@ -1,0 +1,15 @@
+# The dataset must never be committed (assignment rule)
+data/*
+!data/.gitkeep
+
+# Temporary helper scripts
+_*.py
+
+# Environment and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Large intermediate files (rebuilt by the notebooks)
+artifacts/cache/
+*.pt
