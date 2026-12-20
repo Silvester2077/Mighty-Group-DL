@@ -64,6 +64,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_cleaning_splits
 The raw row index of the manifest is the row number after the eight files are concatenated in the order
 given in `src/dlc_data.py` (`FILES`).
 
+To check that your splits are the same as ours, run notebook 02 and then `git status`. The file `artifacts/split_manifest.npz` must not be listed as modified.
+
+The screenshots of Tasks 1-2 for Appendix A of the report are in `report/screenshots/`.
+
 ## Changes made to the data
 
 * The full dataset is used (no subsampling). Numeric columns are read as `float32`.
@@ -93,7 +97,7 @@ X_test, y_test = d["X_test"], d["y_test"]         # use once, in Task 5
 meta_test = d["meta_test"]                        # original attack label and day of every test row
 ```
 
-`load_raw()` returns the raw, uncleaned data (for the naive pipeline of Task 6)
+`load_raw()` returns the raw, uncleaned data: 2,830,743 rows, 78 features read as float32, plus the columns `Label` and `day`. It is used by the naive pipeline of Task 6. The row number of this table is the `raw_index` stored in the split manifest.
 
 ## Seeds
 
@@ -101,4 +105,8 @@ Global seed: `42` (NumPy, PyTorch, scikit-learn). MLP seeds: `42, 43, 44`.
 
 ## Hardware used
 
-Intel Core i5-11400 (6 cores / 12 threads), 16 GB RAM, Windows 10, CPU only (no GPU).
+Tasks 1-2 (notebooks 01-02): Intel Core i5-11400 (6 cores / 12 threads), 16 GB RAM, Windows 10. The same notebooks were also run on a laptop with an Intel Core i5-12500H and 16 GB RAM (Windows 11); the split manifest was identical.
+
+Tasks 3-4 (notebooks 03-04): Intel Core i5-12450H, see the run times in the table above.
+
+No GPU was used for any result.
