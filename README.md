@@ -15,9 +15,12 @@ Team:
 The dataset is **not** stored in this repository.
 
 1. Download `MachineLearningCSV.zip` and `MachineLearningCSV.md5` from the official CIC-IDS2017 page
-   ("Download this dataset", folder `CIC-IDS-2017/CSVs`).
-2. Check the archive: `certutil -hashfile MachineLearningCSV.zip MD5` (Windows) or `md5sum -c MachineLearningCSV.md5` (Linux/macOS).
-3. Unpack the eight CSV files into `data/MachineLearningCVE/`.
+   ("Download this dataset", folder `CIC-IDS-2017/CSVs`) and put both into `data/`.
+2. Check the archive: `certutil -hashfile data\MachineLearningCSV.zip MD5` (Windows) or
+   `md5sum data/MachineLearningCSV.zip` (Linux/macOS). The value must be equal to the one in the `.md5` file:
+   `4f83860afbf29cac8163854095bf6cf7`. The `.md5` file names the archive `MachineLearningCVE.zip`, so
+   `md5sum -c` does not find it: compare the two values by eye.
+3. Unpack the archive into `data/`. The eight CSV files must be in `data/MachineLearningCVE/`.
 
 ## Setup
 
@@ -25,20 +28,72 @@ The dataset is **not** stored in this repository.
 py -3.13 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+jupyter lab
 ```
 
 ## Run order
 
-| Step | Notebook | Task |
-|---|---|---|
-| 1 | `notebooks/01_audit.ipynb` | Task 1: data audit |
-| 2 | `notebooks/02_cleaning_splits.ipynb` | Task 2: cleaning, leakage-free splits, split manifest |
-| 3 | `notebooks/03_baselines.ipynb` | Task 3: logistic regression and tree-based baseline |
-| 4 | `notebooks/04_mlp.ipynb` | Task 4: MLP in PyTorch |
-| 5 | `notebooks/05_evaluation.ipynb` | Task 5: test-set evaluation and error analysis |
-| 6 | `notebooks/06_leakage.ipynb` | Task 6: naive vs clean pipeline |
+| Step | Notebook | Task | Run time |
+|---|---|---|---|
+| 1 | `notebooks/01_audit.ipynb` | Task 1: data audit | about 1.5 min |
+| 2 | `notebooks/02_cleaning_splits.ipynb` | Task 2: cleaning, leakage-free splits, split manifest | about 2 min |
+| 3 | `notebooks/03_baselines.ipynb` | Task 3: logistic regression and tree-based baseline | to be filled in |
+| 4 | `notebooks/04_mlp.ipynb` | Task 4: MLP in PyTorch | to be filled in |
+| 5 | `notebooks/05_evaluation.ipynb` | Task 5: test-set evaluation and error analysis | to be filled in |
+| 6 | `notebooks/06_leakage.ipynb` | Task 6: naive vs clean pipeline | to be filled in |
 
-Run each notebook top to bottom, in this order.
+Run each notebook top to bottom, in this order. Notebook 02 must be run before notebooks 03-06: it writes
+the preprocessed splits to `artifacts/cache/` (about 0.7 GB, not stored in Git).
+
+To run a notebook from the command line:
+
+```
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_cleaning_splits.ipynb
+```
+
+## Outputs of Tasks 1-2
+
+| File | Content |
+|---|---|
+| `artifacts/audit_table.csv` | Audit table: one row per finding, with count and conclusion |
+| `artifacts/audit_issues_per_day.csv`, `artifacts/audit_issues_per_label.csv` | Every problem counted per day and per label |
+| `artifacts/split_manifest.npz` | One code per raw row: `-1` removed, `0` train, `1` validation, `2` test |
+| `artifacts/split_manifest.json` | Seed, dropped columns, row counts, label counts and hash checksum per split |
+| `artifacts/cache/` | Preprocessed splits for notebooks 03-06 (rebuilt by notebook 02) |
+
+The raw row index of the manifest is the row number after the eight files are concatenated in the order
+given in `src/dlc_data.py` (`FILES`).
+
+## Changes made to the data
+
+* The full dataset is used (no subsampling). Numeric columns are read as `float32`.
+* 7 columns that are exact copies of another column are dropped, and `Destination Port` is dropped.
+* Window size `-1` is replaced by 0 and marked in two new flag columns.
+* Other negative values and Infinity are treated as missing and imputed with the training median.
+* Exact duplicates and all rows with conflicting labels are removed before the split.
+
+The counts for each step are printed in `notebooks/02_cleaning_splits.ipynb`.
+
+## Using the splits in notebooks 03-06
+
+All models must use the same splits and preprocessing. Load them like this:
+
+```python
+import sys
+from pathlib import Path
+
+ROOT = Path.cwd() if (Path.cwd() / "src").exists() else Path.cwd().parent
+sys.path.insert(0, str(ROOT))
+from src.dlc_data import SEED, load_raw, load_splits
+
+d = load_splits()
+X_train, y_train = d["X_train"], d["y_train"]     # float32 matrix, already imputed and scaled; 0 = BENIGN, 1 = attack
+X_val, y_val = d["X_val"], d["y_val"]             # for hyperparameters, early stopping and the threshold
+X_test, y_test = d["X_test"], d["y_test"]         # use once, in Task 5
+meta_test = d["meta_test"]                        # original attack label and day of every test row
+```
+
+`load_raw()` returns the raw, uncleaned data (for the naive pipeline of Task 6).
 
 ## Seeds
 
@@ -47,7 +102,3 @@ Global seed: `42` (NumPy, PyTorch, scikit-learn). MLP seeds: `42, 43, 44`.
 ## Hardware used
 
 Intel Core i5-11400 (6 cores / 12 threads), 16 GB RAM, Windows 10, CPU only (no GPU).
-
-## Expected run time
-
-To be filled in after the full run.

@@ -2,8 +2,9 @@
 data/*
 !data/.gitkeep
 
-# Temporary helper scripts
-_*.py
+# Temporary helper scripts and personal study notes
+/_*.py
+/notes/
 
 # Environment and caches
 .venv/
