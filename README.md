@@ -37,8 +37,8 @@ jupyter lab
 |---|---|---|---|
 | 1 | `notebooks/01_audit.ipynb` | Task 1: data audit | about 1.5 min |
 | 2 | `notebooks/02_cleaning_splits.ipynb` | Task 2: cleaning, leakage-free splits, split manifest | about 2 min |
-| 3 | `notebooks/03_baselines.ipynb` | Task 3: logistic regression and tree-based baseline | to be filled in |
-| 4 | `notebooks/04_mlp.ipynb` | Task 4: MLP in PyTorch | to be filled in |
+| 3 | `notebooks/03_baselines.ipynb` | Task 3: logistic regression and tree-based baseline | about 1 min 22 s (i5-12450H, CPU) |
+| 4 | `notebooks/04_mlp.ipynb` | Task 4: MLP in PyTorch | about 3 min 44 s (i5-12450H, CPU) |
 | 5 | `notebooks/05_evaluation.ipynb` | Task 5: test-set evaluation and error analysis | to be filled in |
 | 6 | `notebooks/06_leakage.ipynb` | Task 6: naive vs clean pipeline | to be filled in |
 

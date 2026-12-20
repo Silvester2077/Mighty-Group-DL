@@ -1,0 +1,47 @@
+{
+  "architecture": {
+    "input_dim": 64,
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "dropout": 0.15
+  },
+  "n_params": 6273,
+  "pos_weight": 5.541642409433762,
+  "runs": [
+    {
+      "seed": 42,
+      "val_pr_auc": 0.999534017716381,
+      "best_epoch": 13,
+      "epochs": 16,
+      "train_time_s": 61.94664829992689,
+      "inference_ms_per_10k": 1.487799920141697
+    },
+    {
+      "seed": 43,
+      "val_pr_auc": 0.9995871535211194,
+      "best_epoch": 18,
+      "epochs": 18,
+      "train_time_s": 71.71876610000618,
+      "inference_ms_per_10k": 1.6570999287068844
+    },
+    {
+      "seed": 44,
+      "val_pr_auc": 0.9995469058153228,
+      "best_epoch": 18,
+      "epochs": 18,
+      "train_time_s": 70.40601469995454,
+      "inference_ms_per_10k": 1.0711001232266426
+    }
+  ],
+  "final_seed": 43,
+  "mean_val_pr_auc": 0.9995560256842744,
+  "std_val_pr_auc": 2.7717006396262893e-05,
+  "total_train_time_s": 204.0714290998876,
+  "batch_size": 4096,
+  "max_epochs": 18,
+  "patience": 3,
+  "learning_rate": 0.002,
+  "weight_decay": 1e-05
+}
