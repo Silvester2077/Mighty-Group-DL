@@ -93,7 +93,7 @@ X_test, y_test = d["X_test"], d["y_test"]         # use once, in Task 5
 meta_test = d["meta_test"]                        # original attack label and day of every test row
 ```
 
-`load_raw()` returns the raw, uncleaned data (for the naive pipeline of Task 6).
+`load_raw()` returns the raw, uncleaned data (for the naive pipeline of Task 6)
 
 ## Seeds
 
