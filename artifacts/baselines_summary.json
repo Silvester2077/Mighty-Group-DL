@@ -1,0 +1,26 @@
+{
+  "logreg": {
+    "estimator": "LogisticRegression",
+    "params": {
+      "class_weight": "balanced",
+      "solver": "lbfgs",
+      "max_iter": 800,
+      "random_state": 42,
+      "alpha": 1
+    },
+    "train_time_s": 30.99329170002602,
+    "val_pr_auc": 0.9777425722401499
+  },
+  "tree": {
+    "estimator": "HistGradientBoostingClassifier",
+    "params": {
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "early_stopping": false,
+      "random_state": 42,
+      "max_leaf_nodes": 63
+    },
+    "train_time_s": 20.227427900070325,
+    "val_pr_auc": 0.9970808233215257
+  }
+}
