@@ -6,9 +6,10 @@ Team:
 
 | Member | E-mail | Part |
 |---|---|---|
-| Turezhanov Meiram | 240303@astanait.edu.kz | Task 1 (data audit), Task 2 (cleaning and leakage-free splits) |
+| Turezhanov Meiram | 240303@astanait.edu.kz | Task 1 (data audit) |
 | Pernebay Ulan | 240210@astanait.edu.kz | Task 3 (classical baselines), Task 4 (MLP in PyTorch) |
 | Zhumabay Alikhan | 241517@astanait.edu.kz | Task 5 (evaluation and error analysis), Task 6 (leakage experiment) |
+| Yurin Nikita | 240240@astanait.edu.kz | Task 2 (cleaning and leakage-free splits) |
 
 ## Data path
 
