@@ -1,0 +1,29 @@
+# Local inputs and instructor material
+/data/
+/case_pack/
+/case-pack/
+/private/
+/live_inputs/
+/HDFS_v1*/
+/PhiUSIIL*.csv
+/Event_traces.csv
+/anomaly_label.csv
+/HDFS*templates.csv
+
+# Build the Moodle archive from an explicit list of files. Do not use git archive.
+/models/
+/artifacts/cache/
+/dist/
+/submission/
+/*.zip
+*.joblib
+*.pkl
+*.pth
+
+# Local settings
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.ipynb_checkpoints/
