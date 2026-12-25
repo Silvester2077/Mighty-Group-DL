@@ -1,0 +1,13 @@
+{
+  "selected_C": 10,
+  "val_pr_auc": 0.9991426302553562,
+  "threshold": 0.20078995823860168,
+  "val_f1": 0.9973110247983269,
+  "normalized_val_pr_auc": 0.9453990114129398,
+  "delta_pr_auc": -0.05374361884241641,
+  "model_bytes": 1842795,
+  "reload_verified": true,
+  "samples_train": 165452,
+  "samples_val": 35380,
+  "test_scored": false
+}
