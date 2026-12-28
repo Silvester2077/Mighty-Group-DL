@@ -1,88 +1,94 @@
-[← Программа](../03_handover/README.md) · [Главная задача](../README.md) · [Дальше — защита →](../05_defence/README.md)
+[← Handover](../03_handover/README.md) · [Assignment 2](../README.md) · [Defence →](../05_defence/README.md)
 
-# 04. Отчёт, доказательства и архив для Moodle
+# 4. Report, evidence and Moodle submission
 
-**5 баллов за отчёт.** Оформление и структура — 1, скриншоты — 1, анализ — 2, воспроизводимость и раскрытие вклада — 1. Использовать фактические результаты команды. Все материалы отчёта подготовить на английском.
+[Phishing report for Sections 1.3 and 1.4](part1_cnn_en.md) · [CNN screenshots](screenshots/)
 
-## 4.1. План PDF
+**5 marks.** Structure and presentation carry 1 mark, screenshots 1, analysis 2, and reproducibility and contribution disclosure 1. Write the report in English and use the team’s measured results.
 
-Файл `DLC_A2_<TeamName>_report.pdf`. Основной текст занимает **3–5 страниц**, приложения идут сверх этого объёма. Имя команды определяют участники. Одинаково написать его в имени архива и в имени PDF. Использовать простое оформление, нумеровать таблицы и рисунки. Ссылаться в тексте на конкретные материалы Appendix A.
+## 4.1 PDF structure
 
-Ниже предложен вариант на пять страниц. Преподаватель задаёт порядок разделов и общий объём.
+Name the file `DLC_A2_<TeamName>_report.pdf`. Use the same team name in the PDF and ZIP filenames. The main text takes **3–5 pages**, with appendices outside that limit. Number the tables and figures and refer to specific items in Appendix A. The following five-page plan follows the section order in the brief.
 
-| Страница | Разделы | На какой вопрос отвечает |
+Table 1. Suggested report structure.
+
+| Page | Sections | Coverage |
 | --- | --- | --- |
-| 1 | Abstract, Introduction | Какие две задачи решались, с чем сравнивали сети, что показали ключевые числа? |
-| 2 | Part 1. The phishing wave | Как разделили домены, что изменилось после нормализации, как сравнили модели, что выяснилось при анализе ошибок и ручной проверке? |
-| 3 | Part 2. The silent cluster | Как выделили блоки, какая доля цепочек новая, что дал порядок событий, как объясняются три решения? |
-| 4 | Part 3. The handover | Как устроен запуск, какой прогноз получен для обоих потоков, что рекомендует CISO brief на 100–150 слов? |
-| 5 | Discussion, limitations and conclusion, References | Где выводы могут не повториться, какие модели использовать, откуда взяты данные и методы? |
+| 1 | Abstract, Introduction | Two detection tasks, baselines and key findings |
+| 2 | Part 1. The phishing wave | Domain separation, normalisation, model comparison, errors and controls |
+| 3 | Part 2. The silent cluster | Block selection, unseen sequences, event order and three decisions |
+| 4 | Part 3. The handover | Script usage, forecasts for both streams and a 100–150 word CISO brief |
+| 5 | Discussion, limitations and conclusion, References | Generalisation limits, model recommendations, data and method sources |
 
-**Как писать анализ.** Для каждого вывода указать наблюдение в числах, его вероятное объяснение и ограничение. Например, сопоставить изменение PR-AUC после перемешивания с долей последовательностей, у которых вообще изменился порядок. Дать ответы на [все девять вопросов](../05_defence/README.md#questions) внутри соответствующих разделов.
+Support each conclusion with a numerical observation, a plausible explanation and a limitation. For example, interpret the change in PR-AUC after shuffling alongside the fraction of sequences that actually changed order. Address [all nine questions](../05_defence/README.md#questions) in the corresponding sections.
 
-## 4.2. Appendix A — что фотографировать
+## 4.2 Appendix A. Notebook evidence
 
-Каждый снимок должен включать **код ячейки, вывод и счётчик выполнения**. Сохранять изображения в читаемом размере, помечать номером шага из задания и ссылаться на них из основного текста. Если одна ячейка слишком длинная, разбить её логически и переснять. Номера A01–A17 ниже служат удобным указателем, это группы доказательств. Снимков может быть больше.
+Every screenshot should show **cell code, output and execution count** at a readable size. Label it with the assignment step and refer to it from the main text. Split an overly long cell into logical units, execute them and capture the results again. A01–A17 identify evidence groups. A group can contain more than one image.
 
-| Готово | ID | Шаг | Что должно быть видно |
+Table 2. Evidence checklist.
+
+| Check | ID | Step | Required evidence |
 | --- | --- | --- | --- |
-| ☐ | A01 | 1.1 | Количество строк и доменов, классы, гистограмма, сравнение HTTPS и www |
-| ☐ | A02 | 1.2 | Размеры частей и нули во всех трёх пересечениях доменов |
-| ☐ | A03 | 1.2 | Подбор C и PR-AUC до и после изменения формата |
-| ☐ | A04 | 1.3 | Класс CNN, размер словаря, L и число параметров |
-| ☐ | A05 | 1.3 | Цикл обучения, сохранение лучшей эпохи и ранняя остановка |
-| ☐ | A06 | 1.3 | Кривые обучения CNN с подписями осей |
-| ☐ | A07 | 1.3 | Тестовая таблица обеих моделей и матрица ошибок CNN |
-| ☐ | A08 | 1.3 | 5 пропусков и 5 ложных тревог на test |
-| ☐ | A09 | 1.4 | Отдельные 10 ручных примеров, техника, оценка, порог и результат |
-| ☐ | A10 | 2.1 | Размер выборки, классы, длины, число событий, пересечения блоков и seen/unseen |
-| ☐ | A11 | 2.3 | Класс рекуррентной сети с упаковкой, размеры и число параметров |
-| ☐ | A12 | 2.3 | Кривые обучения GRU или LSTM |
-| ☐ | A13 | 2.3 | Сравнение моделей на всех блоках и на новых последовательностях |
-| ☐ | A14 | 2.3 | Проверка перемешивания, исходная и новая PR-AUC, разность |
-| ☐ | A15 | 2.4 | Две обнаруженные и одна пропущенная аномалии, оценки и расшифрованные события |
-| ☐ | A16 | 3.1 | Запуск `predict.py` на ручных URL и первые строки результата |
-| ☐ | A17 | 3.1 | Запуск `predict.py` на 20 блоках и первые строки результата |
+| ☐ | A01 | 1.1 | Row and domain counts, classes, length histogram, HTTPS and www comparison |
+| ☐ | A02 | 1.2 | Split sizes and three zero domain intersections |
+| ☐ | A03 | 1.2 | Selection of C and PR-AUC before and after normalisation |
+| ☐ | [A04](screenshots/A04.png) | 1.3 | CNN class, vocabulary size, L and parameter count |
+| ☐ | [A05](screenshots/A05.png) | 1.3 | Training loop, best checkpoint and early stopping |
+| ☐ | [A06](screenshots/A06.png) | 1.3 | CNN learning curves with labelled axes |
+| ☐ | [A07](screenshots/A07.png) | 1.3 | URL model test results and CNN confusion matrix |
+| ☐ | A08 | 1.3 | Five test misses and five false alarms in the private package |
+| ☐ | A09 | 1.4 | Ten separate controls with property, score, threshold and outcome in the private package |
+| ☐ | A10 | 2.1 | Sample size, labels, lengths, event vocabulary size, block overlap and sequence groups |
+| ☐ | A11 | 2.3 | Recurrent model class with packing, dimensions and parameter count |
+| ☐ | A12 | 2.3 | GRU or LSTM learning curves |
+| ☐ | A13 | 2.3 | Both models on all blocks and unseen sequences |
+| ☐ | A14 | 2.3 | Shuffle verification, original and shuffled PR-AUC and change |
+| ☐ | A15 | 2.4 | Two detected anomalies and one miss, scores and interpreted events |
+| ☐ | A16 | 3.1 | `predict.py` on the URL controls and the first output rows |
+| ☐ | A17 | 3.1 | `predict.py` on 20 blocks and the first output rows |
 
-Перед экспортом проверить, что выводы относятся к той же версии весов и порогов, которая войдёт в архив. Исключить личные пути, токены и лишние вкладки. Не создавать искусственные результаты или счётчики.
+Match the outputs to the exact weights and thresholds included in the archive. Exclude personal paths, tokens and unrelated tabs. Use genuine outputs and execution counts.
 
-## 4.3. Appendix B — кто что сделал
+## 4.3 Appendix B. Contributions
 
-- Указать фактических участников, их вклад, изменённые файлы и хеши соответствующих коммитов. Для сверки из корня репозитория выполнить `git log --oneline -- assignment2/`. Для конкретного изменения использовать `git show --stat <commit>`.
-- Отдельно от разделения работы указать, как каждый участник проверял результат. Вклад в планирование и фактическое написание кода описывать раздельно.
-- Зафиксировать каждое применение генеративного ИИ согласно разрешению преподавателя. Указать инструмент, для чего применялся, что из результата использовано и как это проверил человек. При использовании данного плана включить помощь в разборе требований и подготовке ТЗ. Не заявлять о наличии разрешения без подтверждения.
-- Сведения о составе команды заполняют сами участники. Не выводить их автоматически из предыдущего задания.
+- Record actual team members, their contributions, changed files and corresponding commit hashes. Check `git log --oneline -- assignment2/` at the repository root and `git show --stat <commit>` for individual changes.
+- Describe how each person checked the results. Distinguish planning from code authorship.
+- The written brief requests a record of each permitted use of generative AI, including the tool, purpose, material retained and human verification. This includes help interpreting the requirements and preparing the plan if used. State permission only when confirmed.
+- Confirm the current team membership independently of Assignment 1.
 
 <a name="release"></a>
 
-## 4.4. Что положить в ZIP
+## 4.4 ZIP contents
 
-**Один участник** загружает `DLC_A2_<TeamName>.zip` в Moodle до **28 декабря 2026 года, 23:59**. Сверить время с Moodle. Файлы из рабочих папок собирать по явному списку. В корне распакованного комплекта должна быть точка запуска. Ниже предложены пути внутри архива.
+**One team member** submits `DLC_A2_<TeamName>.zip` to Moodle by **28 December 2026 at 23:59**. Verify the time in Moodle. Assemble the files from an explicit list and put the entry point at the extracted root.
 
-| Путь в архиве | Что проверить |
+Table 3. Suggested archive paths and checks.
+
+| Path | Check |
 | --- | --- |
-| `DLC_A2_<TeamName>_report.pdf` | Открывается, основной текст и оба приложения читаются |
-| `01_phishing/part1_phishing.ipynb` | Выполнен, выходы сохранены, ошибок нет |
-| `02_logs/part2_logs.ipynb` | Выполнен, выходы сохранены, ошибок нет |
-| `03_handover/part3_handover.ipynb` | Показаны оба запуска и сравнение результатов |
-| `predict.py` и используемые модули `src/` | Работают без исходного репозитория и без запущенного Jupyter |
-| `README.md` | Английская инструкция по установке, расположению данных, порядку запуска ноутбуков и двум режимам программы |
-| `requirements.txt` | Проверенные версии зависимостей зафиксированы через `==` |
-| `models/` | Оба чекпойнта `.pt`, обе базовые модели, словари, параметры обработки и пороги. В сумме менее 50 МБ |
-| `artifacts/` | Компактные манифесты разбиений, итоговые таблицы и необходимые для воспроизведения файлы |
-| `redteam_urls.csv` и `redteam_scored.csv` | 10 ручных строк и их результат |
-| `hdfs_20.csv` и `hdfs_20_scored.csv` | Предложенные имена для 20 проверочных входов и сохранённого результата. Сохранённый вывод обязателен. Для удобства воспроизведения предлагаем добавить лишь входные 20 строк |
+| `DLC_A2_<TeamName>_report.pdf` | The main text and both appendices open and are readable |
+| `01_phishing/part1_phishing.ipynb` | Executed with saved outputs and no errors |
+| `02_logs/part2_logs.ipynb` | Executed with saved outputs and no errors |
+| `03_handover/part3_handover.ipynb` | Shows both runs and the comparison with notebook results |
+| `predict.py` and required `src/` modules | Run independently of the original checkout and Jupyter |
+| `README.md` | English installation instructions, data locations, notebook order and both inference modes |
+| `requirements.txt` | Tested versions pinned with `==` |
+| `models/` | Both `.pt` checkpoints, both baselines, vocabularies, preprocessing settings and thresholds. Combined size below 50 MB |
+| `artifacts/` | Compact split manifests, final tables and essential reproducibility files |
+| `redteam_urls.csv` and `redteam_scored.csv` | Ten control rows and their results |
+| `hdfs_20.csv` and `hdfs_20_scored.csv` | Required saved output and the proposed 20-row input for replay |
 
-**Исключить** оба исходных датасета, полные выгрузки разбиений, архив преподавателя с проверочными примерами (case pack), чужие работы, `.git/`, `.venv/`, кэш, ключи и временные файлы. Перед распаковкой для проверки убедиться, что ZIP не содержит абсолютных локальных путей.
+Exclude both source datasets, full split exports, the instructor’s case pack, other students’ work, `.git/`, `.venv/`, caches, keys and temporary files. Check that the ZIP contains no absolute paths before extracting it.
 
-**Важное отличие Git и Moodle.** В Git папка `models/` и файлы `*.pt` игнорируются, а в Moodle они обязательны. При сборке комплекта копировать их из локального результата обучения. В рабочем README для Moodle описать, как из каталогов ноутбуков найти корень именно второй работы. При поиске по родительским папкам не ориентироваться только на наличие папки src. Обычный ZIP репозитория с GitHub пропустит модели и добавит материалы первой работы.
+Git ignores `models/` and `*.pt`. Moodle requires the trained files, so copy them from the verified local run. Explain how notebooks locate the Assignment 2 root. The presence of a `src/` directory alone is ambiguous. A GitHub source ZIP omits the models and includes Assignment 1 material.
 
-## 4.5. Проверить комплект как преподаватель
+## 4.5 Final verification
 
-- [ ] Распаковать ZIP в пустую папку вне рабочей копии. Файлы и импорты не зависят от путей на компьютере автора.
-- [ ] В чистом окружении установить зависимости из `requirements.txt`, проверить `python -m pip check`.
-- [ ] Взвесить все файлы внутри `models/` вместе. Для запаса принять консервативный предел `< 50 000 000` байт до упаковки. После сжатия или пересохранения проверить восстановление обеих базовых моделей и сетей.
-- [ ] С отключённой сетью выполнить [две команды скрипта](../03_handover/README.md) с новыми именами выходных файлов. Сверить их с эталонными оценками и решениями.
-- [ ] Для воспроизведения обучения отдельно проверить, что инструкция объясняет, где разместить скачанные наборы. Порядок ноутбуков — 1, 2, 3. Зависимости от первой работы исключены.
-- [ ] Проверить PDF, девять ответов, все группы скриншотов и Appendix B. Просмотреть содержимое ZIP перед отправкой.
-- [ ] Каждый участник имеет собственную рабочую копию и доступ к локальному test HDFS для трёх случайных блоков на защите. ZIP загружается один раз от команды.
+- [ ] Extract into an empty directory outside the checkout. Check that imports and paths work independently of the author’s computer.
+- [ ] Install `requirements.txt` in a clean environment and run `python -m pip check`.
+- [ ] Aim for less than 50,000,000 bytes across all uncompressed model files. Verify that both baselines and networks reload after compression or resaving.
+- [ ] Run [both commands](../03_handover/README.md) offline with fresh output names. Compare scores and decisions with the references.
+- [ ] Verify that the data instructions support training reproduction. Run notebooks in order 1, 2, 3 without relying on Assignment 1.
+- [ ] Review the PDF, nine answers, all screenshot groups, Appendix B and the ZIP contents.
+- [ ] Give each student a working copy and local HDFS test access for the three random demonstration blocks. Submit one ZIP per team.

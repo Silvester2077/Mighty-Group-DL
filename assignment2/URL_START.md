@@ -1,17 +1,19 @@
-# Assignment 2 • URL data handoff
+# Assignment 2 — URL data handoff
 
-**Работаете над CNN?** Перейдите в папку `assignment2` из ветки `dlc-assignment-2`. Для ссылок уже есть единое разбиение. Владелец HDFS может начинать независимо от него.
+The CNN and the URL baseline share the same domain split from `dlc-assignment-2`. The HDFS work can proceed independently. Run the following commands inside `assignment2/`.
 
-## Запуск из assignment2
+## 1. Data verification
 
-В отдельном окружении Python 3.13 выполните команды. Если среда уже настроена, начните со второй команды.
+Use a separate Python 3.13 environment. If the packages are already installed, start with the second command.
 
 ```bash
 python -m pip install -r requirements-url.txt
 python -m src.url_data --download --verify
 ```
 
-Скрипт скачивает только [официальный ZIP UCI 967](https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip) и проверяет SHA-256 CSV. Если UCI недоступен из Python, распакуйте файл `PhiUSIIL_Phishing_URL_Dataset.csv` в `data/phiusiil/` вручную и запустите команду без `--download`. Не пересохраняйте CSV в Excel. Ссылки из таблицы обрабатываются только как строки.
+The loader downloads the [official UCI 967 archive](https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip) and checks the SHA-256 digest of the CSV. If Python cannot reach UCI, extract `PhiUSIIL_Phishing_URL_Dataset.csv` into `data/phiusiil/` and run the command without `--download`. Preserve the original bytes. Resaving the file in Excel can change the digest. Treat every URL as plain text.
+
+Table 1. URL split by domain and class.
 
 | Split | Rows | Domains | Phishing (1) | Legitimate (0) |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,9 +21,9 @@ python -m src.url_data --download --verify
 | val | 35380 | 33013 | 15094 | 20286 |
 | test | 34963 | 33013 | 14825 | 20138 |
 
-Все три пересечения доменов равны нулю. Пропорции относятся к доменам. [Манифест](artifacts/url_split.json) содержит код разбиения каждой из 235795 строк в исходном порядке и контрольные суммы. Модуль сначала сверяет CSV, затем применяет зафиксированные индексы. Флаг `--verify` независимо повторяет GroupShuffleSplit с seed 42.
+All three pairwise domain intersections are empty. The target proportions apply to domains. The [manifest](artifacts/url_split.json) stores the split assignment for each of the 235,795 rows in source order, together with checksums. The loader validates the CSV before applying the saved indices. The `--verify` flag independently repeats `GroupShuffleSplit` with seed 42.
 
-## В ноутбуке CNN
+## 2. CNN notebook setup
 
 ```python
 from pathlib import Path
@@ -34,6 +36,8 @@ train, val, test = (splits[k] for k in ("train", "val", "test"))
 print(train.shape, val.shape, test.shape)
 ```
 
-Колонки — `row_id, URL, Domain, y`. Метка уже инвертирована. Словарь и L выбирайте по train. Финальная оценка обеих URL-моделей на test выполняется один раз участником 2 после выбора обоих порогов на val. Не публикуйте реальные URL, сырые данные, содержимое case pack и модели в Git.
+The columns are `row_id, URL, Domain, y`. The loader has already inverted the label. Choose the vocabulary and input length from training data. Role 2 evaluates both URL models once on the test split after selecting both thresholds on validation data. Keep real URLs, raw data, instructor cases and fitted models out of Git.
 
-**Источник** — [A. Prasad & S. Chandra, UCI 967 (2024)](https://archive.ics.uci.edu/dataset/967/phiusil%2Bphishing%2Burl%2Bdataset), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Выбраны три столбца, изменено кодирование класса, добавлены индексы и группы разбиения. Код подготовки и описание созданы с помощью ChatGPT/Codex. Укажите это в Appendix B.
+## References
+
+[A. Prasad and S. Chandra, UCI 967 (2024)](https://archive.ics.uci.edu/dataset/967/phiusil%2Bphishing%2Burl%2Bdataset), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The loader selects three columns, reverses the label encoding and adds row IDs and split assignments. The original data preparation code and guide were developed with ChatGPT/Codex assistance. The written brief requests this information in Appendix B.

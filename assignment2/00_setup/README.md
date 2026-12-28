@@ -1,30 +1,30 @@
-[← Assignment 2](../README.md) · [Дальше — фишинг →](../01_phishing/README.md)
+[← Assignment 2](../README.md) · [Phishing →](../01_phishing/README.md)
 
-# 00. Данные и правила эксперимента
+# 0. Data and experimental protocol
 
-**Цель** — подготовить одинаковые условия для двух пар моделей. В конце этого этапа должны быть доступны два локальных датасета, правила их разделения и общий способ считать качество.
+Both model pairs need the same evaluation rules. Prepare the two local datasets and define the splits and metrics before training. Sections 1.1–3.2 follow the course brief. Proposed filenames, subdirectories and command-line arguments are team choices.
 
-В ТЗ номера 1.1–3.2 соответствуют разделам задания преподавателя. Фразы «предлагаем» и «решение команды» обозначают варианты реализации. Имена служебных файлов, структура подпапок и формат аргументов командной строки выбраны для удобства совместной работы.
+## 0.1 Working directory
 
-## 0.1. Где работать
+Run setup and project commands from `assignment2/`. All paths below are relative to that directory. Use a separate virtual environment for each team member.
 
-Все относительные пути в ТЗ отсчитываются от `assignment2/`. Установка и запуск происходят из этой папки. У каждого участника своё виртуальное окружение.
+Table 1. Project directories.
 
-| Путь | Назначение |
+| Path | Purpose |
 | --- | --- |
-| `00_setup/` – `05_defence/` | Описание этапов. В папках 01–03 появятся три выполненных ноутбука |
-| `data/phiusiil/` | Локальный CSV ссылок |
-| `data/hdfs/preprocessed/` | Локальные таблицы событий, меток и шаблонов |
-| `src/` | Общие функции подготовки строк, архитектуры моделей, загрузка и метрики |
-| `models/` | Две нейросети, две базовые модели, словари, параметры преобразований и пороги |
-| `artifacts/` | Манифесты разбиения, таблицы оценок и графики. Большие временные данные хранить в `artifacts/cache/` |
-| `04_report/screenshots/` | Материалы для Appendix A |
-| `private/` | Локальные проверочные входы и выходы со ссылками или логами |
-| `dist/` | Распакованная копия итогового комплекта и ZIP |
+| `00_setup/` to `05_defence/` | Stage guides and three executed notebooks in directories 01–03 |
+| `data/phiusiil/` | Local URL CSV |
+| `data/hdfs/preprocessed/` | Local event, label and template tables |
+| `src/` | Shared preprocessing, architectures, loaders and metrics |
+| `models/` | Two neural networks, two baselines, vocabularies, preprocessing parameters and thresholds |
+| `artifacts/` | Split manifests, evaluation tables and plots. Large temporary data belongs in `artifacts/cache/` |
+| `04_report/screenshots/` | Appendix A evidence |
+| `private/` | Local inputs and outputs containing URLs or logs |
+| `dist/` | Extracted copy of the final submission and its ZIP |
 
-Подготовить Python 3.10 или новее, PyTorch, scikit-learn, NumPy, pandas, matplotlib и Jupyter. Если нужен `ucimlrepo`, включить его в зависимости. Для сохранения базовых моделей можно использовать `joblib`. Сначала проверить запуск на CPU. GPU не обязателен. Для разработки можно использовать готовые реализации [PyTorch](https://github.com/pytorch/pytorch) и [scikit-learn](https://github.com/scikit-learn/scikit-learn). В ноутбуках показать собственную сборку моделей, цикл обучения и проверку качества согласно заданию.
+Use Python 3.10 or newer, PyTorch, scikit-learn, NumPy, pandas, matplotlib and Jupyter. Include `ucimlrepo` if needed. Save fitted baselines with `joblib` if appropriate. Verify CPU execution first. A GPU is optional. The team can use [PyTorch](https://github.com/pytorch/pytorch) and [scikit-learn](https://github.com/scikit-learn/scikit-learn) implementations. Show how the models are assembled, trained and evaluated in the notebooks.
 
-Пример подготовки окружения на Linux для начала разработки.
+A Linux development environment can be prepared as follows.
 
 ```bash
 python3 -m venv .venv
@@ -34,81 +34,89 @@ python -m pip check
 python -m jupyter lab
 ```
 
-На Windows для активации в PowerShell используется `.\.venv\Scripts\Activate.ps1`. В финальной версии зафиксировать реальные проверенные версии в собственном `requirements.txt`, указать версию Python и повторить установку в чистом окружении. Не переносить список зависимостей из корня репозитория без проверки.
+On Windows, activate the environment in PowerShell with `.\.venv\Scripts\Activate.ps1`. Record the Python version, pin tested packages in this assignment’s `requirements.txt` and repeat installation in a clean environment. Verify dependencies before reusing any from the repository root.
 
-## 0.2. Источники
+## 0.2 Data sources
 
-### A. PhiUSIIL Phishing URL
+### 0.2.1 PhiUSIIL Phishing URL Dataset
 
-Открыть [карточку UCI № 967](https://archive.ics.uci.edu/dataset/967/phiusil%2Bphishing%2Burl%2Bdataset). Скачать архив, распаковать `PhiUSIIL_Phishing_URL_Dataset.csv` в `data/phiusiil/`. Альтернативный способ из задания — `fetch_ucirepo(id=967)`. При загрузке через библиотеку проверить, что признаки и целевые значения соединены по одним и тем же строкам.
+Download [UCI dataset 967](https://archive.ics.uci.edu/dataset/967/phiusil%2Bphishing%2Burl%2Bdataset) and extract `PhiUSIIL_Phishing_URL_Dataset.csv` to `data/phiusiil/`. The brief also allows `fetch_ucirepo(id=967)`. Verify row alignment between features and targets if using that loader.
 
-- UCI указывает 235 795 наблюдений. Вывести фактическое число из загруженного файла.
-- Использовать только `URL`, `Domain` и `label`. Сохранить стабильный номер исходной строки для проверки разбиения.
-- Проверить пропуски, пустые адреса и домены. Перед изменениями зафиксировать их число. При проблеме с чтением файла остановиться и выяснить причину.
-- В исходнике `1` означает легитимную ссылку, `0` означает фишинг. Проверить, что обе метки присутствуют, затем **один раз** выполнить `y = 1 - label`. Сверить числа примеров по классам до и после.
-- Не открывать ссылки из набора и собственных примеров. Запрещены сетевые запросы к ним, DNS-проверка, получение HTML и регистрация доменов. В отчёте выводить URL как обычный текст без активных гиперссылок.
+- UCI lists 235,795 observations. Print the count read from the file.
+- Keep `URL`, `Domain` and `label` plus a stable source row ID for split checks.
+- Count missing values, empty URLs and empty domains before making changes. Investigate any read error before proceeding.
+- The source assigns `1` to legitimate URLs and `0` to phishing URLs. Verify that both labels occur, then apply `y = 1 - label` exactly once. Compare class counts before and after inversion.
+- Keep all dataset and control URLs offline. Do not visit them, send network or DNS requests, fetch HTML or register domains. Display examples as inactive text in the report.
 
-В References указать A. Prasad и S. Chandra, название датасета, UCI, 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) и выполненные преобразования.
+Credit A. Prasad and S. Chandra, the dataset title, UCI, 2024 and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) in the references. Document the transformations.
 
-### B. Loghub HDFS v1
+### 0.2.2 Loghub HDFS v1
 
-Взять [HDFS_v1.zip на Zenodo](https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1) из [коллекции Loghub](https://github.com/logpai/loghub). Использовать предобработанные таблицы версии **v1**. Обрабатывать большой сырой журнал заново не требуется.
+Download [HDFS_v1.zip from Zenodo](https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1) from the [Loghub collection](https://github.com/logpai/loghub). Use the preprocessed v1 tables. Reprocessing the raw log is unnecessary.
 
-| Файл | Что прочитать | Зачем |
+Table 2. HDFS source tables.
+
+| File | Required fields | Purpose |
 | --- | --- | --- |
-| `Event_traces.csv` | `BlockId` и `Features` | Восстановить события каждого блока в исходном порядке |
-| `anomaly_label.csv` | `BlockId` и метку `Normal` или `Anomaly` | Получить правильный ответ для каждого блока |
-| `HDFS.log_templates.csv` | Идентификатор события и его текст | Объяснить решение модели на примерах |
+| `Event_traces.csv` | `BlockId` and `Features` | Recover each block’s events in original order |
+| `anomaly_label.csv` | `BlockId` and `Normal` or `Anomaly` | Obtain the block label |
+| `HDFS.log_templates.csv` | Event ID and event text | Interpret individual decisions |
 
-В [описании HDFS v1](https://github.com/logpai/loghub/blob/master/HDFS/README.md) таблица шаблонов также упоминается как `HDFS_templates.csv`. Если имя отличается, проверить содержимое, связать индексы и текст с реальными кодами событий, записать фактический путь в README. Случайное сопоставление по позиции строки недопустимо.
+The [HDFS v1 description](https://github.com/logpai/loghub/blob/master/HDFS/README.md) also refers to `HDFS_templates.csv`. If filenames differ, inspect the contents, verify the mapping between event codes and text and record the actual path in the README. Do not infer the mapping from row position alone.
 
-Сохранить `BlockId` строкой. Получить `Normal → 0`, `Anomaly → 1`. В исходных данных ориентировочно 575 тысяч блоков и 2,9% аномалий. После проверки соединения выбрать **ровно 150 000** блоков по [правилам 2.1](../02_logs/README.md#split). Не использовать остальные блоки при обучении, подборе словаря или оценке.
+Preserve `BlockId` as a string. Map `Normal` to 0 and `Anomaly` to 1. The source contains approximately 575,000 blocks, about 2.9% of them anomalous. After validating the join, select **exactly 150,000** blocks using [Section 2.1](../02_logs/README.md#split). Exclude the remaining blocks from training, vocabulary selection and evaluation.
 
-Для учебного использования выполнить [условия Loghub](https://github.com/logpai/loghub/blob/master/LICENSE). Указать адрес репозитория и ссылки на работы Xu et al. (SOSP 2009) и Zhu et al. (ISSRE 2023) из описания HDFS. Не раздавать копии наборов вместе с проектом.
+Follow the [Loghub terms](https://github.com/logpai/loghub/blob/master/LICENSE) for educational use. Cite the repository and the papers by Xu et al. (SOSP 2009) and Zhu et al. (ISSRE 2023) listed in the HDFS description. Keep dataset copies out of the distribution.
 
-## 0.3. Общий протокол
+## 0.3 Shared protocol
 
-| Набор | Разрешено | Запрещено |
+Table 3. Use of each data split.
+
+| Split | Purpose | Restriction |
 | --- | --- | --- |
-| Train, 70% | Обучать модели, вычислять веса классов, строить словари и TF-IDF, оценивать длины для обрезки | Использовать признаки из будущих тестовых ответов |
-| Validation, 15% | Выбирать параметры, эпоху, порог принятия решения и проверять влияние формата | Выдавать показатели подбора за результат на новых данных |
-| Test, 15% | Одна финальная оценка после фиксации настроек, разбор ошибок и заданные диагностические проверки | Донастраивать модели и выбирать лучший порог по тесту |
+| Training, 70% | Fit models, class weights, vocabularies and TF-IDF. Select truncation lengths | Exclude information from held-out targets |
+| Validation, 15% | Select parameters, epoch and threshold. Check formatting sensitivity | Keep selection scores separate from final performance |
+| Test, 15% | One final evaluation, error analysis and specified diagnostics | Freeze all settings and thresholds before evaluation |
 
-1. Для всех обязательных моделей использовать **один seed 42**. Зафиксировать его в Python, NumPy, PyTorch, процедурах разбиения, выборке и перемешивании. Сохранить версии библиотек и устройство.
-2. Внутри каждой задачи обе модели получают одинаковые исходные строки в каждом разбиении. Для URL единица разделения — домен, для HDFS — блок.
-3. Отчётную статистику набора отделить от выбора параметров. Любые обучаемые преобразования подгонять только на train. Словарь заморозить до обработки validation и test.
-4. Сохранить предсказания validation. Для каждой модели выбрать собственный порог с максимальным F1. Предлагаем при равенстве брать наибольший из таких порогов. Правило фиксируется заранее. Не округлять порог перед сохранением.
-5. Перед тестом сохранить параметры обработки, лучшие веса и пороги. Сделать один основной прогон по test. Таблицы, ошибки и прогноз рассчитывать из его результатов. Перемешивание логов и два запуска скрипта по заданию — отдельные проверки зафиксированной модели.
-6. Вести манифесты `artifacts/url_split.json` и `artifacts/hdfs_split.json`. Для воспроизводимости записать версию или контрольную сумму источника, seed, порядок строк, алгоритм разделения, размеры и классы, пересечения и контрольные суммы списков идентификаторов. Для HDFS записать способ отбора 150 000 блоков. Хранить компактное соответствие исходного индекса и split без самих ссылок и текстов логов.
+1. Use seed 42 in Python, NumPy, PyTorch, split procedures, sampling and shuffling. Record library versions and device.
+2. Use identical source rows for each model pair. Group URLs by domain and HDFS data by block.
+3. Separate descriptive statistics from model selection. Fit learned transformations on training data only and freeze vocabularies before validation or testing.
+4. Save validation predictions. Choose a separate F1-maximising threshold for each model. The proposed tie rule takes the highest such threshold. Set the rule in advance and preserve full precision.
+5. Save preprocessing settings, best weights and thresholds before the single main test run. Derive tables, errors and forecasts from saved predictions. Log shuffling and the two script demonstrations are separate checks of frozen models.
+6. Maintain `artifacts/url_split.json` and `artifacts/hdfs_split.json`. Record the source version or checksum, seed, row order, split method, sizes, class counts, overlaps and ID-list checksums. Document the HDFS sampling method. Store a compact mapping of source row IDs to splits without raw URLs or log text.
 
-## 0.4. Как сравнивать модели
+## 0.4 Metrics
 
-Положительный класс всегда обозначается `1`. При `score >= threshold` поднимается тревога. Метка `0` означает обычный объект. Сохранённый `score` — оценка модели. Называть её откалиброванной вероятностью можно только после отдельной проверки.
+Class `1` denotes a threat and `0` an ordinary input. Raise an alert when `score >= threshold`. Interpret a score as a calibrated probability only after checking calibration.
 
-| Показатель | Расчёт | Как объяснить |
+Table 4. Evaluation metrics.
+
+| Metric | Calculation | Interpretation |
 | --- | --- | --- |
-| PR-AUC | Предлагаем `average_precision_score(y, scores)`, как в первой работе | Насколько хорошо модель ставит опасные объекты выше обычных при разных порогах |
-| Precision | `TP / (TP + FP)` | Какая доля тревог действительно относится к угрозам |
-| Recall | `TP / (TP + FN)` | Какую долю реальных угроз нашли |
-| F1 | `2TP / (2TP + FP + FN)` | Совместная оценка полноты и точности тревог |
-| FPR | `FP / (FP + TN)` | Какая доля обычных объектов вызвала ложную тревогу |
+| PR-AUC | `average_precision_score(y, scores)` as in Assignment 1 | Ranking of threats across decision thresholds |
+| Precision | `TP / (TP + FP)` | Fraction of alerts that are real threats |
+| Recall | `TP / (TP + FN)` | Fraction of real threats detected |
+| F1 | `2TP / (2TP + FP + FN)` | Harmonic mean of precision and recall |
+| FPR | `FP / (FP + TN)` | Fraction of ordinary inputs flagged in error |
 
-`TP` — найденная угроза, `FN` — пропуск, `FP` — ложная тревога, `TN` — верно распознанный обычный объект. Матрица ошибок при порядке меток `[0, 1]` имеет строки «фактический класс» и столбцы «предсказанный класс».
+TP counts detected threats, FN counts misses, FP counts false alarms and TN counts correctly cleared inputs. In the confusion matrix ordered by `[0, 1]`, rows contain true classes and columns contain predicted classes.
 
-В отчёте явно написать, что PR-AUC вычислен как [Average Precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html). Метод трапеций может дать другое число. Если преподаватель задаст иной способ, применить его последовательно для всех сравнений. Считать по непрерывным оценкам до порога. При пустой подгруппе или отсутствии нужного класса показать объём, `N/A` и причину неопределённости.
+State that PR-AUC uses [average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) on continuous scores. Trapezoidal integration can yield a different value. If the instructor specifies another convention, apply it consistently. For undefined metrics, report the subgroup size, `N/A` and the reason, such as an empty group or missing class.
 
-## 0.5. Как обучать обе нейросети
+## 0.5 Neural network training
 
-| Параметр | Значение |
+Table 5. Common training settings.
+
+| Setting | Value |
 | --- | --- |
-| Функция потерь | [BCEWithLogitsLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html) с `pos_weight = N_negative_train / N_positive_train` отдельно для каждого набора |
-| Оптимизатор | Adam, `lr = 0.001` |
-| Размер батча | 256 |
-| Эпохи | Не более 10 |
-| Критерий остановки | Validation PR-AUC не улучшался 2 эпохи подряд |
-| Лучшая модель | Сохранить веса при улучшении, восстановить лучшую эпоху перед подбором порога |
-| Выход | Один логит на объект. В loss поступает логит, для вывода оценки применить sigmoid один раз |
+| Loss | [BCEWithLogitsLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html) with `pos_weight = N_negative_train / N_positive_train` computed separately for each dataset |
+| Optimiser | Adam, `lr = 0.001` |
+| Batch size | 256 |
+| Maximum epochs | 10 |
+| Early stopping | Two consecutive epochs without improvement in validation PR-AUC |
+| Checkpoint | Save weights on improvement and restore the best epoch before choosing a threshold |
+| Output | One logit per input. Pass the logit to the loss and apply sigmoid once for scoring |
 
-В каждой эпохе отдельно вести тренировочный loss и PR-AUC валидации. Сохранить графики с осями и отметкой лучшей эпохи. Для валидации и скрипта использовать `eval()` и отключить расчёт градиентов. Число обучаемых параметров получить непосредственно из модели. Сохранить точное значение, размер словаря, выбранную длину, настройки и номер лучшей эпохи.
+Record training loss and validation PR-AUC per epoch. Label plot axes and mark the best epoch. Use `eval()` and disable gradients during validation and inference. Count trainable parameters directly from the model. Record the count, vocabulary size, input length, configuration and best epoch.
 
-**Проверка готовности** — второй участник или повторный запуск на чистом окружении даёт те же индексы разбиений, сопоставление меток и порядок классов. Любое различие разобрать до обучения.
+Before training, have another team member or a clean run reproduce the split indices, label mapping and class order. Resolve any discrepancy first.

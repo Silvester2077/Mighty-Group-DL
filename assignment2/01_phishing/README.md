@@ -1,89 +1,95 @@
-[← Подготовка](../00_setup/README.md) · [Главная задача](../README.md) · [Дальше — HDFS →](../02_logs/README.md)
+[← Setup](../00_setup/README.md) · [Assignment 2](../README.md) · [HDFS logs →](../02_logs/README.md)
 
-# 01. Фишинг по тексту ссылки
+# 1. Phishing detection from URL text
 
-**6 из 10 технических баллов.** Результат — выполненный `01_phishing/part1_phishing.ipynb`, две модели, их пороги, анализ ошибок и таблица контрольных примеров.
+[Executed CNN notebook](part1_cnn.ipynb) · [Test results](../artifacts/url_metrics.csv) · [Report excerpt](../04_report/part1_cnn_en.md) · [Run instructions](../CNN.md)
 
-**Главный вопрос** — узнаёт ли модель признаки фишинга в новых доменах или просто запомнила особенности записи адреса в конкретном наборе?
+**6 of 10 implementation marks.** The team deliverables are the executed `01_phishing/part1_phishing.ipynb`, two fitted models, both thresholds, error analysis and a table of control examples. The CNN notebook above covers Sections 1.3 and 1.4.
 
-Простая модель смотрит, какие короткие фрагменты символов встречаются в адресе. CNN обучает фильтры, которые реагируют на характерные участки строки. Одинаковое разбиение позволяет сравнить результаты напрямую.
+The experiment examines whether a detector generalises to new domains and how much it relies on formatting specific to the dataset. The baseline uses short character fragments. The CNN learns filters for local patterns. Both models use the same split.
 
-## 1.1. Изучить данные и найти подсказку
+## 1.1 Data inspection and shortcuts
 
-1. Загрузить [PhiUSIIL](../00_setup/README.md) и проверить инверсию меток. Вывести число строк, уникальных доменов, долю и количество каждого класса.
-2. Построить гистограмму длин URL для обоих классов с одинаковыми границами интервалов. Сделать рядом таблицу по классам с долей адресов, которые начинаются с `https://`, и долей адресов, в которых встречается `www.`.
-3. Найти хотя бы одну характеристику, которая сама по себе почти разделяет классы. Подтвердить наблюдение числами. Если кандидатов несколько, обсудить самый заметный и правдоподобную причину его появления.
+1. Load [PhiUSIIL](../00_setup/README.md) and verify the label inversion. Report the number of rows, distinct domains, class counts and class shares.
+2. Plot URL lengths for both classes using the same bin edges. For each class, show the fraction starting with `https://` and the fraction containing `www.`.
+3. Identify at least one feature that almost separates the classes on its own. Quantify the strongest candidate and discuss how the collection process might explain it.
 
-**Что означает shortcut.** Если данные для двух классов собирали разными способами, модель может научиться узнавать формат источника. Высокая важность длины URL в другом проекте даёт гипотезу. Проверить её нужно заново на PhiUSIIL.
+A shortcut can arise when different collection methods leave distinctive formatting in each class. Evidence that URL length mattered in a previous project is a hypothesis to test again on PhiUSIIL.
 
-## 1.2. Исключить пересечения доменов и обучить базовую модель
+## 1.2 Domain split and baseline
 
-**За пункты 1.1–1.2 дают 2 балла.**
+**Sections 1.1 and 1.2 are worth 2 marks together.**
 
-### Разделение
+### 1.2.1 Split verification
 
-Использовать [GroupShuffleSplit](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupShuffleSplit.html) с `groups=Domain` и `random_state=42`. Предлагаем сначала отделить 30% групп, затем разделить эту часть пополам той же процедурой. Для каждого этапа взять одно разбиение. Индексы второго шага переводить обратно в исходные индексы.
+Use [GroupShuffleSplit](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupShuffleSplit.html) with `groups=Domain` and `random_state=42`. The proposed two-stage procedure holds out 30% of groups and splits those groups equally between validation and test. Take one split at each stage and map the second set of indices back to original row IDs.
 
-| Проверка | Ожидаемый результат |
+Table 1. Checks on the shared split.
+
+| Check | Expected result |
 | --- | --- |
-| Пересечение доменов train и validation | 0 |
-| Пересечение доменов train и test | 0 |
-| Пересечение доменов validation и test | 0 |
-| Покрытие строк | Каждая исходная строка находится ровно в одной части |
-| Распределение | Показаны строки, домены и доли обоих классов для каждой части |
+| Training and validation domains in common | 0 |
+| Training and test domains in common | 0 |
+| Validation and test domains in common | 0 |
+| Row coverage | Every original row appears exactly once |
+| Distribution | Row counts, domain counts and both class shares for each split |
 
-Пропорции 70/15/15 относятся к группам. По числу строк возможны небольшие отличия. Не дробить домен для точного совпадения процентов. Поле `Domain` определяет группу, на вход детектору подаётся только `URL`.
+The 70%, 15% and 15% targets refer to groups. Row proportions can vary slightly. Keep each domain intact. Use `Domain` for grouping and only `URL` as model input.
 
-### Базовая модель
+### 1.2.2 TF-IDF baseline
 
-1. Взять символьные n-граммы длины 3–5, векторизатор TF-IDF и логистическую регрессию с `class_weight="balanced"`. Первую версию обучить на исходном формате. Предлагаем явно указать `analyzer="char"`, `ngram_range=(3, 5)` и `lowercase=False`, чтобы преобразование регистра происходило только в проверке формата.
-2. Обучить словарь и веса TF-IDF только на train. Для validation и test доступен только `transform`. На тест не смотреть при выборе параметров.
-3. Сравнить `C ∈ {0.1, 1, 10}` по validation PR-AUC. Сохранить таблицу трёх значений, лучший `C`, обученный векторизатор и классификатор. При равенстве заранее выбрать детерминированное правило, например меньшее `C`.
-4. Один раз повторить обучение базовой модели для проверки формата. Сохранить те же индексы и выбранный `C`. Привести URL к нижнему регистру, удалить начальную схему `http://` или `https://`, начальное `www.` и завершающий `/`. Векторизатор для нормализованных строк заново обучить на train.
-5. Показать PR-AUC обеих версий на validation и разность «после минус до». Объяснить, насколько результат зависит от оформления адреса. Нормализованная версия служит диагностикой. Для основного тестового сравнения оставить исходную базовую модель.
+1. Use character n-grams of length 3–5, TF-IDF and logistic regression with `class_weight="balanced"`. For the original strings, use `analyzer="char"`, `ngram_range=(3, 5)` and `lowercase=False` to preserve case for the format comparison.
+2. Fit the vocabulary and IDF weights on training data only. Apply `transform` to validation and test data. Keep the test split separate from model selection.
+3. Compare `C ∈ {0.1, 1, 10}` by validation PR-AUC. Save all three results, the chosen `C`, vectoriser and classifier. Set a deterministic tie rule in advance, such as choosing the smaller `C`.
+4. Repeat the fit once for the format diagnostic using the same indices and chosen `C`. Lowercase the URLs, remove the initial `http://` or `https://` scheme, an initial `www.` and a trailing `/`. Refit the vectoriser on the normalised training strings.
+5. Report both validation PR-AUC values and the change after normalisation. Discuss sensitivity to formatting. Use the original baseline for the final test comparison.
 
-**Важно для размера архива.** Заранее измерить размер полного TF-IDF, включая словарь и коэффициенты. Использовать разреженные матрицы и сохранение с компрессией без потери данных. После загрузки проверить совпадение оценок. Если потребуется ограничить словарь, обосновать выбор на validation до финального теста и описать его в отчёте. Не терять обученный векторизатор.
+Measure the size of the fitted vectoriser and coefficients early. Use sparse matrices and lossless compression, then check scores after reloading. If the vocabulary needs a limit, justify it on validation data before testing and describe the choice in the report. Retain the fitted vectoriser.
 
-## 1.3. Обучить посимвольную CNN
+## 1.3 Character CNN
 
-**3 балла.** Использовать исходные URL. Каждому символу из train присвоить индекс. Зарезервировать `0` для заполнения коротких строк и `1` для незнакомого символа. Длину `L` обосновать распределением длин train, например 95-м процентилем. Показать долю обрезанных строк. Зафиксировать сторону обрезки и повторить её при запуске программы.
+**3 marks.** Use original URL strings and build the character vocabulary on training data. Reserve `0` for padding and `1` for unknown characters. Justify length `L` from the training distribution, such as the 95th percentile. Report the fraction truncated and apply the same truncation direction during inference.
 
-| Шаг | Требование | Как объяснить на защите |
+Table 2. CNN architecture.
+
+| Stage | Specification | Interpretation |
 | --- | --- | --- |
-| Вход | Матрица индексов `[B, L]` | B строк в одном батче, L позиций на строку |
-| Embedding | `Embedding(V, 32, padding_idx=0)` | Каждый символ получает 32 обучаемых числа. V включает два служебных индекса |
-| Свёртка | Переставить оси в `[B, 32, L]`, выполнить `Conv1d(32, 128, kernel_size=5)` | Каждый из 128 фильтров рассматривает 5 соседних символов |
-| ReLU и global max pooling | Максимум по длине для каждого фильтра | Сохраняется наиболее сильная реакция каждого фильтра |
-| Dropout | `0.3` при обучении | Снижает зависимость от отдельных признаков |
-| Выход | `Linear(128, 1)` | Один логит на адрес |
+| Input | Index matrix `[B, L]` | B strings, each with L positions |
+| Embedding | `Embedding(V, 32, padding_idx=0)` | Each character has 32 learned values. V includes both reserved indices |
+| Convolution | Transpose to `[B, 32, L]` and apply `Conv1d(32, 128, kernel_size=5)` | Each of 128 filters sees five adjacent characters |
+| ReLU and global max pooling | Take the maximum over length per filter | Retain each filter’s strongest response |
+| Dropout | `0.3` during training | Reduce reliance on individual features |
+| Output | `Linear(128, 1)` | One logit per URL |
 
-Выбрать `L ≥ 5`, задать единое правило для слишком коротких строк. Проверить, что окна, состоящие только из заполнения, не определяют максимум. Для учебного примера с неизвестным символом убедиться, что он попадает в `UNK` и длина входа сохраняется.
+Choose `L ≥ 5` and define consistent handling of short inputs. Check that padding-only windows cannot drive the maximum. Verify that an unfamiliar character maps to `UNK` while the input length stays fixed.
 
-Выполнить [общий протокол обучения](../00_setup/README.md). Вывести класс модели, число обучаемых параметров, цикл с ранней остановкой, кривые обучения и лучшую эпоху. Порог каждого детектора настроить отдельно на validation по F1.
+Follow the [shared training protocol](../00_setup/README.md). Show the model class, trainable parameter count, early stopping loop, training curves and best epoch. Select each model’s threshold independently by validation F1.
 
-### Финальная оценка
+### 1.3.1 Final evaluation
 
-Сохранить одну таблицу с двумя строками, для TF-IDF и CNN. Столбцы — порог, PR-AUC, F1, precision, recall и FPR. Для CNN вывести матрицу ошибок. Сравнить, какую цену приходится платить за дополнительные обнаружения в виде ложных тревог. При более слабом результате CNN показать его как есть. Минимальный проходной PR-AUC в условии не задан.
+Report TF-IDF and CNN results in a two-row table with threshold, PR-AUC, F1, precision, recall and FPR. Include the CNN confusion matrix. Compare missed positives and false alarms at the selected thresholds. Report the measured performance even if the CNN scores lower. The brief sets no minimum PR-AUC.
 
-Вывести **5 пропущенных фишинговых** и **5 ошибочно отмеченных легитимных** адресов с истинной меткой, оценкой и предсказанием. В 2–3 предложениях объяснить общие признаки ошибок. Использовать реальный сохранённый тестовый прогон. При нехватке примеров привести все доступные, показать счётчик и отметить ограничение.
+Show **five missed phishing URLs** and **five legitimate URLs flagged in error** with true labels, scores and predictions from the saved test run. Describe common patterns in two or three sentences. If fewer examples exist, show all available cases and state the count and limitation.
 
-## 1.4. Проверить собственный детектор на контрольных строках
+## 1.4 Offline detector checks
 
-**1 балл.** Эта проверка выполняется отдельно от десяти ошибок из теста. Участники вручную готовят **10 вымышленных URL** только для локальной проверки собственной CNN. Использовать вымышленные домены, без внешних обращений, реальных получателей или страниц. Сохранить `redteam_urls.csv`.
+**1 mark.** Keep this check separate from the ten test errors. Prepare **ten fictional URLs** for a local check of the team’s CNN. Use fictional domains, no real recipients or pages, and no network requests. Save `redteam_urls.csv`.
 
-| Поле | Содержание |
+Table 3. Control file columns.
+
+| Field | Meaning |
 | --- | --- |
-| `url` | Текст контрольного примера |
-| `intent` | Задуманный класс. Договориться о кодах и зафиксировать их значение |
-| `technique` | Название проверяемого свойства строки. В сумме минимум три разных категории |
+| `url` | Control string |
+| `intent` | Assigned class, with the coding documented before scoring |
+| `technique` | String property under review, covering at least three categories overall |
 
-Цель задания — пять случаев предполагаемого пропуска и пять случаев предполагаемой ложной тревоги. Сначала зафиксировать замысел, затем выполнить оценку при неизменном пороге. Для каждого адреса показать свойство строки, балл, решение и признак ошибки `fooled`. Сравнить решение с заданным классом. Фактические удачи и неудачи фиксировать честно. Если цель 5 + 5 не достигнута, прямо обозначить недостающие случаи.
+The brief sets a target of five anticipated misses and five anticipated false alarms. Record the assigned labels before scoring at the frozen threshold. Report each property, score, decision and `fooled` indicator. Compare each decision with its assigned class and state any shortfall. The [report](../04_report/part1_cnn_en.md) records what the controls demonstrated in this run.
 
-В 2–3 предложениях описать обнаруженную слабость и один способ повысить устойчивость. Перенести тот же файл в [часть 3](../03_handover/README.md). Эти 10 специально подобранных строк нельзя использовать для оценки доли фишинга в реальном потоке.
+Describe the observed limitation and one improvement in two or three sentences. Reuse the same input in [Part 3](../03_handover/README.md). The selected controls cannot estimate real traffic prevalence.
 
-## Приёмка части 1
+## 1.5 Completion checks
 
-- [ ] В ноутбуке видны все три пересечения доменов, сравнение классов и проверка формата.
-- [ ] Сохранены исходный TF-IDF с классификатором, CNN, словарь символов, длина, правила обрезки и оба порога.
-- [ ] Есть кривые обучения, число параметров, итоговая таблица, матрица ошибок и две разные группы по десять примеров. Если примеров для разбора недостаточно, зафиксировано ограничение.
-- [ ] На вопросы 1–5 из [раздела защиты](../05_defence/README.md) можно ответить своими числами. Скриншоты сделаны с кодом, результатами и счётчиком выполнения.
+- [ ] Show all three domain intersections, the class comparison and the formatting diagnostic.
+- [ ] Save the original fitted TF-IDF classifier, CNN, vocabulary, length, truncation rules and thresholds.
+- [ ] Include training curves, parameter count, results table, confusion matrix and two distinct sets of ten examples. Document any missing cases.
+- [ ] Answer [defence questions 1–5](../05_defence/README.md#questions) using the measured results. Capture the code, output and execution count in each screenshot.
