@@ -31,3 +31,9 @@
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Local Part 3 demonstration files
+/hdfs_20.csv
+/hdfs_20_scored.csv
+/04_report/screenshots/A16*.png
+/04_report/screenshots/A17*.png

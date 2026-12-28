@@ -1,0 +1,16 @@
+# Part 3 demo and notebook. Windows x64, CPython 3.13.14.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-win_amd64.whl#sha256=ab73394017443d418755507c4a14558c4e3f8814ca15595448c4a75249cf9a30
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+threadpoolctl==3.8.0
+joblib==1.6.0
+matplotlib==3.11.2
+matplotlib-inline==0.2.2
+ipykernel==7.4.0
+nbclient==0.11.0
+nbformat==5.11.1
+nbconvert==7.18.0
+jupyterlab==4.7.0
+pywin32==312; sys_platform == 'win32'

@@ -1,5 +1,11 @@
 # Assignment 2 — Operation Night Shift
 
+## Integrated handover
+
+Start with [Part 3 setup and live commands](PART3.md). The two prerequisite workflows are [URL training and replay](CNN.md) and [HDFS training and replay](PART2.md). The private handoff is required for both CLI runs. Keep the private notebook, screenshots and CSVs outside public Git.
+
+[Executed handover notebook with private previews omitted](03_handover/part3_handover.ipynb) · [Forecast table](artifacts/forecast.csv) · [Report and CISO brief](04_report/part3_handover_en.md) · [Defence guide](05_defence/part3_alikhan.md)
+
 **Deep Learning in Cybersecurity · Weeks 3–4 · 25 marks**
 
 ## 1. Phishing detection results
@@ -83,10 +89,10 @@ Agree on checkpoint and CSV formats before training. Exchange results afterwards
 To open the CNN branch in a fresh checkout, run the following commands.
 
 ```bash
-git clone --branch a2/phishing-cnn https://github.com/Silvester2077/Mighty-Group-DL.git
+git clone --branch a2/handover https://github.com/Silvester2077/Mighty-Group-DL.git
 cd Mighty-Group-DL/assignment2
 ```
 
-For an existing checkout, save local changes, run `git fetch origin` at the repository root, then `git switch a2/phishing-cnn` and `cd assignment2`. The shared development base is `dlc-assignment-2`. Use a separate environment for Assignment 2. The notebooks, data, dependencies and report at the repository root belong to Assignment 1. Record each contributor’s changes under their own account.
+After the handover branch is published, existing checkouts can use `git fetch origin`, `git switch a2/handover` and `cd assignment2`. Save local changes first. The repository root contains Assignment 1.
 
 The written course guidance requires instructor approval for generative AI. The original project plan and checklists were prepared with AI assistance. The written instructions request disclosure in Appendix B when these materials are used. The existence of the plan does not establish permission.

@@ -1,0 +1,3 @@
+Pilot the URL CNN alongside TF-IDF before enabling automatic blocking. On held-out domains, the CNN missed 48 phishing URLs and raised six false alarms, compared with 52 misses and nine false alarms for TF-IDF. Assuming one URL per email and the test mix, expect about 1.72 false alarms per 10,000 emails. At 1% phishing prevalence, the estimate rises to 2.95 if error rates hold. All ten synthetic controls triggered alerts, including five assigned benign examples. This limits confidence in unfamiliar URL formats.
+
+Deploy the HDFS GRU for analyst review. It detected all 659 test anomalies with 13 false alarms, compared with 31 for event counts. During a two-week pilot, label a sample of alerts and non-alerts, tracking unfamiliar domains and new log sequences separately.
