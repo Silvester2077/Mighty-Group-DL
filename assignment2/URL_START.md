@@ -37,3 +37,5 @@ print(train.shape, val.shape, test.shape)
 Колонки — `row_id, URL, Domain, y`. Метка уже инвертирована. Словарь и L выбирайте по train. Финальная оценка обеих URL-моделей на test выполняется один раз участником 2 после выбора обоих порогов на val. Не публикуйте реальные URL, сырые данные, содержимое case pack и модели в Git.
 
 **Источник** — [A. Prasad & S. Chandra, UCI 967 (2024)](https://archive.ics.uci.edu/dataset/967/phiusil%2Bphishing%2Burl%2Bdataset), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Выбраны три столбца, изменено кодирование класса, добавлены индексы и группы разбиения. Код подготовки и описание созданы с помощью ChatGPT/Codex. Укажите это в Appendix B.
+
+**Role 1 completed analysis:** [executed notebook, class comparison, proof screenshots and report](ROLE1_COMPLETE.md).
