@@ -4,8 +4,9 @@ Deep Learning in Cybersecurity · Assignment 2 · Sections 1.3 and 1.4 · 27 Dec
 
 ## 1. Run the private package
 
-Extract the package into a fresh directory. Work inside assignment2. The URL path in predict.py needs only the local CNN, its configuration and the URL threshold. The checks also need the trusted, locally rebuilt baseline and private caches. These commands do not need the UCI CSV after installation.
+Start with a clean local copy of this branch. Extract the 14 files from the Part 3 ZIP into its assignment2 directory. The ZIP paths start at models/, private/, 01_phishing/ and 04_report/, with the two control CSVs at the root. The private notebook replaces the public copy in this local directory only. Keep the executed copy out of Git. If a team configuration already contains log thresholds, keep it separate and copy only the two URL values into it.
 
+Run these commands from assignment2. The program and shared modules come from the branch. The tests run offline without the UCI CSV once the dependencies are installed.
 
 ```text
 python -m pip install -r requirements-cnn.txt
@@ -25,9 +26,17 @@ The test cell checks both fitted models, exact validation thresholds, split iden
 
 ## 2. Files and scope
 
-The public notebook omits the two example outputs. The private archive includes the full executed notebook, controls, A04–A09, the fitted models, row-indexed validation and test predictions, and a URL-only models/thresholds.json. Keep the archive private. The two-key file is for a standalone demo. Merge its URL keys into the joint file without replacing the log thresholds. The original artifacts/thresholds_1.json belongs to the team reference fit. It was left unchanged.
+The public notebook omits the two example outputs. The private package contains the full executed notebook, both fitted URL models and their settings, validation and test predictions indexed by row ID, the test run record, the reference scores, both control CSVs and screenshots A08 and A09. Screenshots A04–A07 and the aggregate test metrics are on this branch. The two entries in models/thresholds.json apply to this pair of models. Keep the package private.
 
-The repository contains code and a split manifest, without the fitted baseline. For this run we reconstructed it with the supplied script and the pinned CPU environment. The rebuilt C=10 pipeline reached validation AP 0.999144075 and selected 0.2039097249507904. Its normalized diagnostic reached 0.945384553. The original team threshold 0.20078995823860168 belongs to another fit. Use the rebuilt pipeline, models/url_baseline_run.json and this run’s thresholds together. The CNN threshold is in artifacts/thresholds_2.json. The full precision values used in the comparison appear in artifacts/url_metrics.csv.
+Table 1. Thresholds selected by validation F1, at the precision stored in JSON.
+
+| Fit | Threshold | Record | Used in the cached test comparison |
+| --- | --- | --- | --- |
+| TF-IDF reference from Section 1.2 | 0.20078995823860168 | artifacts/thresholds_1.json | No |
+| Rebuilt TF-IDF in the package | 0.2039097249507904 | models/url_baseline_run.json | Yes |
+| Character CNN in the package | 0.17199677228927612 | artifacts/thresholds_2.json | Yes |
+
+The shared repository supplied code and a split manifest. We rebuilt the baseline with the supplied script and pinned CPU environment. The C=10 pipeline reached validation AP 0.999144075. The normalized diagnostic reached 0.945384553. Keep the rebuilt pipeline, its validation record and its threshold together. The field test_scored in models/url_baseline_run.json describes the validation-only training stage. The later joint evaluation is recorded in private/url_test_run.json. The exact test metrics appear in artifacts/url_metrics.csv.
 
 ## 3. Reproducing the training stage
 
@@ -42,7 +51,11 @@ Run the notebook through cnn-baseline to reproduce training and validation. With
 
 ## 4. Integration
 
-Use src.url_cnn.score_urls(values, model_dir) with a list of strings and a pathlib.Path. The return value is a list of scores. Apply score >= threshold at full precision. The CLI must reproduce private/url_reference.csv in order. The ten checks use reserved domains and preassigned expectations. All ten triggered alerts. There were five disagreements on negative controls and no missed positive controls. This is a functional check, with no claim of demonstrated evasions.
+Use src.url_cnn.score_urls(values, model_dir) with a list of strings and a pathlib.Path. The return value is a list of scores. Apply score >= threshold at full precision. The CLI preserves url, intent and technique and appends only score and alert. The notebook derives fooled by comparing alert with intent. The offline check compares ordered scores with private/url_reference.csv within an absolute tolerance of 0.000001 and requires exact agreement on alerts.
+
+### 4.1 Section 1.4 coverage
+
+The brief asks for five successful evasions and five false alarms. Ten reserved-domain controls covered five string properties. The CNN alerted on all ten. It missed zero of five assigned positives and flagged all five assigned negatives. These assigned labels measure agreement with synthetic expectations. They cannot verify malicious intent or legitimacy. The requested red-team outcome remains incomplete. The held-out errors in A08 belong to Section 1.3 and are separate from these checks.
 
 See the [report extract](04_report/part1_cnn_en.md) and the [defence notes](05_defence/role2_en.md). A04, A05, A06, A07, A08 and A09 correspond to cnn-model, cnn-train, cnn-curves, cnn-table, cnn-errors and cnn-controls. A05 captures the original training run. The replay prints its persisted history. A08 and A09 are private.
 

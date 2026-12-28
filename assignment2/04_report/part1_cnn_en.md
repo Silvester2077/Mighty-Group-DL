@@ -15,13 +15,13 @@ Table 1. Test results on 34,963 URLs from unseen domains. PR-AUC uses average pr
 | TF-IDF | 0.203910 | 0.999484 | 0.997940 | 0.999391 | 0.996492 | 0.000447 |
 | CNN | 0.171997 | 0.999335 | 0.998176 | 0.999594 | 0.996762 | 0.000298 |
 
-We chose the highest threshold that maximized validation F1 for each fitted model. TF-IDF ranked URLs slightly better overall. At the selected thresholds, the CNN missed 48 phishing URLs and raised 6 false alarms, compared with 52 and 9 for TF-IDF (A07). We recommend a pilot alongside TF-IDF to check whether the seven-error advantage persists on later traffic.
+We rebuilt TF-IDF with the shared script and used each model’s highest threshold that maximized validation F1. TF-IDF ranked URLs slightly better. The CNN had 48 misses and 6 false alarms, compared with 52 and 9 for TF-IDF (A07). A pilot on later traffic could test whether this seven-error advantage persists.
 
 The five sampled misses were 22–34 characters long, and the five false alarms were 23–31 (A08). None of the 54 errors involved truncation. The median score among misses was 0.0024, far below the decision threshold.
 
-## 1.4 Offline robustness checks
+## 1.4 Red-team results and limitations
 
-The CNN flagged all ten reserved-domain controls across five string properties (A09). It disagreed with all five assigned negative labels and missed zero assigned positives. These synthetic labels cannot establish successful evasions. Since a sender can influence URL formatting, we recommend measuring false alarms by format on independently labelled benign traffic before deployment.
+The CNN flagged all ten controls across five string properties, missing zero of five assigned positives and flagging all five assigned negatives (A09). These synthetic labels establish neither the five required evasions nor five verified false alarms. Senders can influence URL formatting, so we recommend adding verified benign URLs from diverse domains to future training and measuring false alarms by format on a separate sample.
 
 ## References
 
