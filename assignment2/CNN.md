@@ -44,7 +44,7 @@ Run the notebook through cnn-baseline to reproduce training and validation. With
 
 Use src.url_cnn.score_urls(values, model_dir) with a list of strings and a pathlib.Path. The return value is a list of scores. Apply score >= threshold at full precision. The CLI must reproduce private/url_reference.csv in order. The ten checks use reserved domains and preassigned expectations. All ten triggered alerts. There were five disagreements on negative controls and no missed positive controls. This is a functional check, with no claim of demonstrated evasions.
 
-The report extract is in 04_report/part1_cnn_en.md. The Russian defence notes are in 05_defence/role2_ru.md. A04, A05, A06, A07, A08 and A09 correspond to cnn-model, cnn-train, cnn-curves, cnn-table, cnn-errors and cnn-controls. A05 captures the original training run. The replay prints its persisted history. A08 and A09 are private.
+See the [report extract](04_report/part1_cnn_en.md) and the [defence notes](05_defence/role2_en.md). A04, A05, A06, A07, A08 and A09 correspond to cnn-model, cnn-train, cnn-curves, cnn-table, cnn-errors and cnn-controls. A05 captures the original training run. The replay prints its persisted history. A08 and A09 are private.
 
 ## References
 
