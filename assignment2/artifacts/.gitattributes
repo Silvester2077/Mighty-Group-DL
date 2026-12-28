@@ -1,0 +1,3 @@
+# Preserve exact bytes referenced by the frozen Part 2 checkpoint and cache.
+hdfs_split.json -text
+log_run.json -text
