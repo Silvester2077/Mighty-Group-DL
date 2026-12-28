@@ -1,91 +1,99 @@
-[← Логи HDFS](../02_logs/README.md) · [Главная задача](../README.md) · [Дальше — отчёт и архив →](../04_report/README.md)
+[← HDFS logs](../02_logs/README.md) · [Assignment 2](../README.md) · [Report and archive →](../04_report/README.md)
 
-# 03. Общая программа и прогноз
+# 3. Inference script and alert forecast
 
-**1 технический балл.** Скрипт также нужен для индивидуальной защиты на 10 баллов. Результат — `predict.py`, выполненный `03_handover/part3_handover.ipynb`, два сохранённых вывода, прогноз для двух потоков и записка руководителю.
+**1 implementation mark.** The script is also part of the 10-mark individual defence. The team deliverables include `predict.py`, an executed `03_handover/part3_handover.ipynb`, two saved outputs, forecasts for both streams and a management brief.
 
-## 3.1. Что должна делать программа
+## 3.1 Program requirements
 
-Пользователь даёт CSV. Программа определяет тип входа по заголовку, загружает соответствующую сохранённую модель, выполняет тот же препроцессинг, что и ноутбук, и добавляет две колонки. Один запуск обрабатывает один тип данных. Предлагаем UTF-8, запятую в качестве разделителя столбцов и стандартное экранирование CSV. Для событий по умолчанию принять идентификаторы через пробел. Если преподаватель предоставит иной формат, проверить разбор на одном примере до демонстрации.
+Each run accepts one CSV type. Identify the input from its header, load the matching fitted network, apply the notebook preprocessing and append two columns. The proposed format uses UTF-8, commas and standard CSV quoting. Event IDs are space-separated by default. If the instructor provides a different format, verify parsing on one example before the demonstration.
 
-| Условие | Ожидаемое поведение |
+Table 1. Input handling and output fields.
+
+| Condition | Expected behaviour |
 | --- | --- |
-| Есть `url` | Использовать посимвольную CNN. Обработать строку локально |
-| Есть `events` | Использовать выбранную GRU или LSTM. Пример формата одной ячейки — `E5 E22 E5 E11 E9` |
-| Другие входные столбцы | Сохранить названия, значения и порядок строк, включая повторы и идентификаторы с ведущими нулями |
-| `score` | Конечное число от 0 до 1, полученное после sigmoid |
-| `alert` | Целое 1 при `score >= threshold`, иначе 0. Порог взять из настроек именно этой модели |
-| Нет нужной колонки, есть сразу обе, конфликт выходных имён или пустой объект | Предлагаем остановиться с понятным сообщением, назвать проблемную строку или колонку и сохранить исходный файл |
-| Веса или словарь отсутствуют | Объяснить, какого файла не хватает. Не создавать случайную модель для демонстрации |
+| `url` column | Process the string locally with the character CNN |
+| `events` column | Use the chosen GRU or LSTM. One cell may contain `E5 E22 E5 E11 E9` |
+| Other input columns | Preserve names, values, duplicates, leading zeros in IDs and row order |
+| `score` | A finite value from 0 to 1 after sigmoid |
+| `alert` | Integer 1 if `score >= threshold` and 0 otherwise. Use the selected model’s threshold |
+| Missing or ambiguous input type, conflicting output names or empty object | Stop with a clear error identifying the row or column. Preserve the input file |
+| Missing weights or vocabulary | Name the missing file. Never substitute a randomly initialised model |
 
-### Какие файлы получает скрипт
+### 3.1.1 Model files
 
-Ниже предложена внутренняя структура. Преподаватель задаёт требуемое содержимое, имена отдельных файлов модели выбирает команда.
+The course specifies the required contents. The team proposes the following internal filenames.
 
-| Путь | Содержимое |
+Table 2. Files for the joint submission.
+
+| Path | Contents |
 | --- | --- |
-| `models/url_cnn.pt` | Лучшие веса CNN |
-| `models/log_rnn.pt` | Лучшие веса одной сети, GRU или LSTM |
-| `models/url_baseline.joblib` | Сохранённый TF-IDF с логистической регрессией |
-| `models/log_baseline.joblib` | Порядок счётчиков и обученная логистическая регрессия |
-| `models/url_config.json` | Словарь символов, индексы PAD/UNK, L, обрезка и нормализация, архитектура CNN |
-| `models/log_config.json` | Словарь событий, длина, правило обрезки или окон, тип сети и её параметры |
-| `models/thresholds.json` | Четыре порога с точными ключами моделей, критерий подбора и правило сравнения |
+| `models/url_cnn.pt` | Best CNN weights |
+| `models/log_rnn.pt` | Best GRU or LSTM weights |
+| `models/url_baseline.joblib` | Fitted TF-IDF and logistic regression pipeline |
+| `models/log_baseline.joblib` | Count column order and fitted logistic regression |
+| `models/url_config.json` | Character vocabulary, PAD and UNK indices, length, truncation, normalisation and CNN architecture |
+| `models/log_config.json` | Event vocabulary, length, truncation or window policy, network type and parameters |
+| `models/thresholds.json` | Four thresholds with exact model keys, selection criterion and comparison rule |
 
-Веса сохранять без оптимизатора. Загружать только собственные доверенные файлы. Для работы на CPU поддержать загрузку весов на CPU. Перед выдачей результатов установить `eval()`, отключить градиенты. Пути к ресурсам определять относительно расположения `predict.py`. Словари и правила препроцессинга должны совпадать с обучением. Не подгонять их по входному CSV.
+Save weights without the optimiser. Load trusted files only and support CPU loading. Call `eval()` and disable gradients before scoring. Resolve resources relative to `predict.py`. Keep vocabulary and preprocessing fixed after training.
 
-**Важная граница между частями.** Загрузку модели и преобразование входа вынести в общие функции, которыми пользуются и ноутбук, и скрипт. Это исключает ситуацию, когда одна и та же строка даёт разные решения после перезапуска. Для работы скрипта не должны требоваться исходные датасеты, интернет или запущенный Jupyter.
+Share input preparation and model loading functions between notebooks and script so that decisions agree after a restart. The script must run offline without source datasets or a running Jupyter session.
 
-### Два обязательных запуска
+### 3.1.2 Required runs
 
-Предлагаемый интерфейс после реализации. Из корня `assignment2/` или распакованного комплекта выполнить команды.
+Run the following commands from `assignment2/` or the extracted team package once both models are available.
 
 ```bash
 python predict.py --input redteam_urls.csv --output redteam_scored.csv
 python predict.py --input hdfs_20.csv --output hdfs_20_scored.csv
 ```
 
-1. В первом запуске использовать **те же 10 ручных примеров**, что в пункте 1.4. Выходные колонки — `url,intent,technique,score,alert`. Признак `fooled` вычислять в аналитической таблице ноутбука, чтобы скрипт добавлял ровно две колонки.
-2. Во втором запуске выбрать **20 случайных разных блоков из test** с seed 42. Сохранить `BlockId,events`, список выбранных идентификаторов и результат с `score,alert`. Не подбирать только удобные результаты.
-3. В третьем ноутбуке показать команды, первые строки обоих выходов и результаты проверки строка к строке. Отметить число расхождений с первоначальной оценкой. Для небольших численных отклонений предлагаем абсолютный допуск `1e-6` на одной платформе. Решения должны совпасть полностью.
-4. Сохранить обе пары CSV локально для сборки ZIP. В публичный Git не выкладывать материал преподавателя, сырые датасеты и приватные файлы с примерами.
+1. Reuse the **ten controls from Section 1.4**. The output columns are `url,intent,technique,score,alert`. Compute `fooled` in the notebook so that the script adds exactly two columns.
+2. Sample **20 distinct random HDFS test blocks** with seed 42. Save `BlockId,events`, the list of selected IDs and the results with `score,alert`. Retain the random sample regardless of its results.
+3. In the third notebook, show the commands, first rows of both outputs and row-by-row checks against the original predictions. Count discrepancies. A proposed absolute score tolerance on one platform is `1e-6`. All decisions must match exactly.
+4. Keep both CSV pairs locally for the ZIP. Exclude instructor material, raw datasets and private examples from public Git.
 
-### Что проверить до защиты
+### 3.1.3 Pre-demonstration checks
 
-| Испытание | Критерий готовности |
+Table 3. Inference tests.
+
+| Test | Expected outcome |
 | --- | --- |
-| Чистый запуск | Оба CSV обрабатываются без запуска других программ и повторного обучения |
-| 10 строк URL и 20 блоков | Сохранены 10 и 20 строк. Получены все ожидаемые столбцы |
-| Незнакомый символ или событие | Применён UNK, словарь по-прежнему того же размера |
-| Разные длины и дубли | Одна запись на каждый исходный объект в том же порядке |
-| Оценка точно равна порогу | Решение соответствует зафиксированному правилу `>=` |
-| Другой рабочий каталог | Скрипт находит модели по своему расположению |
-| Ошибка входа | Сообщение указывает причину. Файл пользователя не перезаписан |
+| Clean start | Both CSVs run independently without retraining |
+| Ten URLs and twenty blocks | Outputs contain 10 and 20 rows with all expected columns |
+| Unfamiliar character or event | Use UNK and retain the vocabulary size |
+| Mixed lengths and duplicates | Preserve one output per input in the original order |
+| Score exactly equal to threshold | Apply the documented `>=` rule |
+| Different working directory | Resolve models relative to the script |
+| Invalid input | Explain the error and leave the input unchanged |
 
-## 3.2. Прогноз на 10 000 входов
+## 3.2 Forecast per 10,000 inputs
 
-Для ссылок использовать результаты на новых доменах. Для логов заранее пояснить предполагаемый состав новых блоков. В качестве основного сценария можно взять все тестовые блоки. Рядом показать оценку только на `unseen` как отдельный сценарий. Для двух типов данных дать ожидаемую PR-AUC и число **всех** тревог на 10 000. Объяснить допущения и влияние другой доли угроз.
+For URLs, use the held-out domain results. For logs, describe the expected mix of incoming blocks. The main scenario can use the full test set, with `unseen` blocks as a separate scenario. Give expected PR-AUC and the number of **all** alerts per 10,000 for each stream. State the assumptions and discuss changes in threat prevalence.
 
-| Вопрос | Расчёт из исходной тестовой матрицы |
+Table 4. Forecasts from the original test confusion matrix.
+
+| Quantity | Calculation |
 | --- | --- |
-| Сколько всего тревог на 10 000 объектов? | `10 000 × (TP + FP) / N` |
-| Сколько из них ложных на 10 000 объектов? | `10 000 × FP / N` |
-| Сколько ложных на 10 000 обычных объектов? | `10 000 × FPR` |
-| Что считать за N? | `TP + FP + TN + FN` для конкретного потока и подгруппы |
+| Total alerts per 10,000 inputs | `10,000 × (TP + FP) / N` |
+| False alarms per 10,000 inputs | `10,000 × FP / N` |
+| False alarms per 10,000 ordinary inputs | `10,000 × FPR` |
+| Number of inputs in this stream or subset | `N = TP + FP + TN + FN` |
 
-Если ожидаемая доля угроз равна `p` и рабочие характеристики стабильны, прогноз всех тревог равен `10 000 × (p × recall + (1 − p) × FPR)`. Ложных тревог ожидается `10 000 × (1 − p) × FPR`. При изменении доли угроз может измениться и PR-AUC. Прямой перенос тестовой PR-AUC требует оговорки о сходстве данных.
+If the expected prevalence is `p` and operating characteristics stay stable, the expected alert count is `10,000 × (p × recall + (1 − p) × FPR)`. Expected false alarms are `10,000 × (1 − p) × FPR`. PR-AUC can change with prevalence. Using test PR-AUC as a forecast assumes comparable data.
 
-**Учебный пример расчёта.** Пусть в 1 000 объектах 30 верных тревог, 10 ложных, 5 пропусков и 955 верных обычных решений. При том же составе потока ожидается 400 тревог на 10 000 входов, из них 100 ложных. Это иллюстрация формулы. В отчёт идут собственные измерения.
+For example, a sample of 1,000 inputs with 30 true positives, 10 false positives, 5 misses and 955 true negatives projects to 400 alerts per 10,000, including 100 false alarms. Use the team’s actual measurements in the report.
 
-**Письма и URL.** Скрипт классифицирует адреса. Если данных о письмах нет, явно принять условие «одна проверяемая ссылка на письмо» и назвать это допущением. Для нескольких адресов на письмо потребуется правило объединения решений. Не переносить без пояснения число тревог на URL на число писем.
+The script classifies individual URLs. A forecast per email should state the assumption of one checked URL per email when email-level data is unavailable. Multiple URLs per email require an explicit rule for combining decisions.
 
-### CISO brief
+### 3.2.1 CISO brief
 
-Написать **100–150 слов по-английски** для руководителя информационной безопасности. Дать рекомендацию по каждому детектору, назвать ожидаемое число ложных тревог на 10 000 писем, главную слабость из 1.4 и один следующий шаг. Подкрепить выбор реальными результатами сравнения с простыми моделями. Допустим вывод о необходимости пилота, если данных для внедрения мало.
+Write **100–150 words in English** for the Chief Information Security Officer. Recommend an action for each detector. Include the expected false alarms per 10,000 emails, the main limitation in Section 1.4 and one next step. Support the recommendation with measured comparisons against the baselines. A pilot is appropriate if deployment evidence is limited.
 
-## Приёмка части 3
+## 3.3 Completion checks
 
-- [ ] Скрипт добавляет только `score` и `alert`, результаты сравнили с обоими ноутбуками.
-- [ ] Сохранены два вывода и первые строки видны на скриншотах.
-- [ ] Прогноз сделан до защиты для обоих потоков. Все тревоги отделены от ложных.
-- [ ] Проверено число слов в записке. Подготовлен ответ на вопрос 9 из [раздела защиты](../05_defence/README.md).
+- [ ] Check that the script adds only `score` and `alert` and matches both notebooks.
+- [ ] Save both outputs and show their first rows in screenshots.
+- [ ] Forecast both streams before the defence and distinguish total alerts from false alarms.
+- [ ] Check the brief’s word count and prepare an answer to [defence question 9](../05_defence/README.md#questions).

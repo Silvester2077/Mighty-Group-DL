@@ -3,6 +3,10 @@
 /case_pack/
 /case-pack/
 /private/
+/redteam_urls.csv
+/redteam_scored.csv
+/04_report/screenshots/A08*.png
+/04_report/screenshots/A09*.png
 /live_inputs/
 /HDFS_v1*/
 /PhiUSIIL*.csv

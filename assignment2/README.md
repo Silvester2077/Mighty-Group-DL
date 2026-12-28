@@ -1,86 +1,92 @@
 # Assignment 2 — Operation Night Shift
 
-**Deep Learning in Cybersecurity · Недели 3–4 · 25 баллов**
+**Deep Learning in Cybersecurity · Weeks 3–4 · 25 marks**
 
-> **Основная задача.** Сделать программу для ночной смены центра мониторинга безопасности. Она получает таблицу со ссылками или событиями хранилища, для каждой строки оценивает риск и решает, поднимать ли тревогу. На защите программу проверят на новых примерах.
+## 1. Phishing detection results
 
-**Сдача в Moodle до 28 декабря 2026 года, 23:59.** Один ZIP от команды из 1–3 человек. Отчёт и индивидуальная защита на английском. Защита на практическом занятии четвёртой недели.
+**Sections 1.3 and 1.4** · [CNN notebook](01_phishing/part1_cnn.ipynb) · [Report](04_report/part1_cnn_en.md) · [Test metrics](artifacts/url_metrics.csv) · [Run instructions](CNN.md) · [Defence notes](05_defence/role2_en.md)
 
-Здесь собраны техническое задание и критерии проверки. Модели, результаты и отчёт ещё предстоит подготовить. Все пути ниже относятся к папке `assignment2/`. Работа полностью отделена от Assignment 1.
+On 34,963 URLs from held-out domains, the character CNN missed 48 phishing URLs and raised six false alarms. TF-IDF missed 52 and raised nine. TF-IDF had a slightly higher average precision. The public notebook omits the two outputs containing example strings. The private package contains the fitted models and full outputs.
 
-## Как объяснить за минуту
+## 2. Assignment overview
 
-Представьте две тревоги за одну смену. В первой сотруднику пришло письмо с подозрительной ссылкой. Мы смотрим на символы в адресе и оцениваем риск фишинга, не открывая сайт. Во второй сервер записал цепочку событий для блока данных. Мы проверяем, похожа ли цепочка на сбой.
+The security operations team needs to review two kinds of alerts during a night shift. The first detector estimates phishing risk from URL text without visiting the site. The second examines a sequence of storage events for signs of a fault. Each detector returns a risk score and an alert decision for each input row.
 
-Для каждой тревоги обучаем простую модель и нейросеть. Сравниваем, где нейросеть помогает, сколько реальных проблем пропускает и как часто тревожит зря. Затем объединяем обе нейросети в `predict.py`. На защите запускаем скрипт на новых данных и объясняем, почему он принял каждое решение.
+Compare each neural network with a simpler model. Estimate the number of missed threats and false alarms, then integrate the two neural networks into `predict.py`. The live demonstration uses new inputs.
 
-## Карта задания
+**Moodle deadline – 28 December 2026 at 23:59.** Each team of one to three students submits one ZIP. The report and individual defence are in English. The defence takes place in the practical session in week four.
 
-| Этап | Что сделать | Что показать | Баллы |
+All paths are relative to `assignment2/`. The following guide covers the full team assignment. The links in Section 1 point to the work on this branch.
+
+Table 1. Assignment stages and marks.
+
+| Stage | Task | Evidence | Marks |
 | --- | --- | --- | ---: |
-| [00. Подготовка](00_setup/README.md) | Скачать два датасета, согласовать метрики, пути и правила проверки | Воспроизводимые выборки без пересечений | В составе частей |
-| [01. Фишинг](01_phishing/README.md) | Сравнить TF-IDF и посимвольную CNN, разобраться в ошибках | Первый ноутбук, две модели и контрольные примеры | 6 |
-| [02. Логи HDFS](02_logs/README.md) | Сравнить подсчёт событий и GRU или LSTM | Второй ноутбук, две модели и проверка порядка событий | 3 |
-| [03. Программа](03_handover/README.md) | Объединить детекторы и оценить число тревог | Третий ноутбук, `predict.py`, два выходных CSV и прогноз | 1 |
-| [04. Отчёт и архив](04_report/README.md) | Собрать результаты, скриншоты и материалы для запуска | Английский PDF на 3–5 страниц плюс приложения и один ZIP | 5 |
-| [05. Защита](05_defence/README.md) | Запустить проект на своём ноутбуке, объяснить выводы и изменить код | Около 8 минут на каждого студента | 10 |
-| **Итого** | **10 за реализацию, 5 за отчёт, 10 за защиту** | | **25** |
+| [00. Setup](00_setup/README.md) | Obtain both datasets and agree on metrics, paths and checks | Reproducible splits with disjoint groups | Included below |
+| [01. Phishing](01_phishing/README.md) | Compare TF-IDF with a character CNN and analyse errors | First notebook, two models and control examples | 6 |
+| [02. HDFS logs](02_logs/README.md) | Compare event counts with a GRU or LSTM | Second notebook, two models and an event order experiment | 3 |
+| [03. Handover](03_handover/README.md) | Integrate both detectors and forecast alert volume | Third notebook, `predict.py`, two output CSVs and a forecast | 1 |
+| [04. Report and archive](04_report/README.md) | Assemble results, screenshots and run instructions | English PDF of 3–5 pages plus appendices and one ZIP | 5 |
+| [05. Defence](05_defence/README.md) | Run the project, explain the evidence and change the code | About eight minutes per student | 10 |
+| **Total** | **10 for implementation, 5 for the report, 10 for the defence** | | **25** |
 
-## Как части связаны
+## 3. Model comparison and integration
 
 ```mermaid
 flowchart TD
-    A["PhiUSIIL · ссылки"] --> B["01 · Символы URL"]
-    C["HDFS v1 · логи"] --> D["02 · События блока"]
-    B --> E["TF-IDF и логистическая регрессия"]
+    A["PhiUSIIL URLs"] --> B["01 · URL characters"]
+    C["HDFS v1 logs"] --> D["02 · Block events"]
+    B --> E["TF-IDF and logistic regression"]
     B --> F["CNN"]
-    D --> G["Счётчики и логистическая регрессия"]
-    D --> H["GRU или LSTM"]
-    E --> I["Сравнение на тесте"]
+    D --> G["Event counts and logistic regression"]
+    D --> H["GRU or LSTM"]
+    E --> I["Held-out comparison"]
     F --> I
     G --> I
     H --> I
     F --> J["03 · predict.py"]
     H --> J
-    I --> K["04 · Отчёт и прогноз"]
+    I --> K["04 · Report and forecast"]
     J --> K
-    J --> L["05 · Проверка вживую"]
+    J --> L["05 · Live demonstration"]
     K --> L
 ```
 
-**Почему четыре модели, а в программе две?** Две простые модели дают точку сравнения. По их результатам видно, стоило ли усложнять решение. В предлагаемой реализации скрипт использует CNN для ссылок и одну рекуррентную сеть для логов. Сохранить и сдать нужно все четыре модели.
+Figure 1. The two baselines support evaluation. The script runs the URL CNN and the recurrent log detector. Include all four fitted models in the private submission.
 
-## Порядок работы
+## 4. Suggested schedule
 
-| Когда | Что закончить | Условие перехода |
+Table 2. Suggested milestones for the team.
+
+| Date | Work | Completion check |
 | --- | --- | --- |
-| 25 декабря | Подготовка и простые модели | Метки проверены, пересечения посчитаны, правила оценки согласованы |
-| 26 декабря | Параллельно выполнить части 1 и 2 | Лучшие веса и пороги выбраны на валидации. Входы и выходы моделей описаны |
-| 27 декабря | Финальная оценка, разбор ошибок и часть 3 | Результаты сохранены, скрипт повторяет решения ноутбуков |
-| 28 декабря | Архив и репетиция до загрузки | Проект запускается из распакованного архива, каждый может показать обе части |
+| 25 December | Data preparation and baselines | Verify labels, measure group overlap and agree on evaluation rules |
+| 26 December | Parts 1 and 2 in parallel | Select weights and thresholds on validation data and document model inputs and outputs |
+| 27 December | Final evaluation, error analysis and Part 3 | Save results and check that the script reproduces notebook decisions |
+| 28 December | Package and rehearse before submission | Run the extracted package and have each student demonstrate both tasks |
 
-Это предложенный график. Делить работу можно по направлениям. До начала обучения договоритесь о формате сохранённых моделей и CSV. После обучения обменяйтесь результатами и попробуйте запустить чужую часть без подсказок.
+Agree on checkpoint and CSV formats before training. Exchange results afterwards and try running another team member’s work from the written instructions.
 
-## Главный чек-лист
+## 5. Submission checklist
 
-- [ ] Данные и разбиения проверены. Ни одна ссылка из примеров не открывалась.
-- [ ] Для ссылок и логов есть по две обученные модели, пороги и графики.
-- [ ] Тест не участвовал в выборе архитектуры, параметров или порогов.
-- [ ] Есть разбор ошибок, отдельная проверка десяти вымышленных URL и эксперимент с порядком событий.
-- [ ] `predict.py` работает локально без обучения и доступа к сети. Сохранены оба результата.
-- [ ] В отчёте даны ответы на все девять вопросов, прогноз и рекомендация руководителю.
-- [ ] Скриншоты, вклад авторов, хеши коммитов и сведения об ИИ проверены.
-- [ ] [Архив проверен](04_report/README.md#release) и [репетиция пройдена](05_defence/README.md#rehearsal) на ноутбуке каждого участника.
+- [ ] Check the data and splits. Keep all sample URLs offline.
+- [ ] Save two trained models, thresholds and plots for each task.
+- [ ] Select architectures, parameters and thresholds before testing.
+- [ ] Analyse errors, check ten separate fictional URLs and run the event order experiment.
+- [ ] Run `predict.py` offline without training and save both outputs.
+- [ ] Answer all nine questions, include both forecasts and make a recommendation to management.
+- [ ] Verify screenshots, author contributions, commit hashes and disclosure requirements.
+- [ ] [Check the archive](04_report/README.md#release) and [rehearse](05_defence/README.md#rehearsal) on every team member’s laptop.
 
-## Как открыть эту работу в Git
+## 6. Repository access
 
-Для новой копии репозитория выполните команды ниже. Если копия уже есть, из её корня выполните `git fetch origin`, затем `git switch dlc-assignment-2` и `cd assignment2`. Предварительно сохраните свои локальные изменения.
+To open the CNN branch in a fresh checkout, run the following commands.
 
 ```bash
-git clone --branch dlc-assignment-2 https://github.com/Silvester2077/Mighty-Group-DL.git
+git clone --branch a2/phishing-cnn https://github.com/Silvester2077/Mighty-Group-DL.git
 cd Mighty-Group-DL/assignment2
 ```
 
-Корневые ноутбуки, данные, зависимости и отчёт относятся к первой работе. Для второй используйте только эту папку, отдельное окружение и свои ветки от `dlc-assignment-2`. Фиксируйте реальные изменения под своими аккаунтами.
+For an existing checkout, save local changes, run `git fetch origin` at the repository root, then `git switch a2/phishing-cnn` and `cd assignment2`. The shared development base is `dlc-assignment-2`. Use a separate environment for Assignment 2. The notebooks, data, dependencies and report at the repository root belong to Assignment 1. Record each contributor’s changes under their own account.
 
-> **Правило курса об ИИ.** Генеративный ИИ разрешён только с согласия преподавателя для этого задания. Это ТЗ и чек-листы подготовлены с помощью ИИ. При использовании материалов раскройте эту помощь в Appendix B вместе с остальными случаями применения ИИ. Подготовка ТЗ не подтверждает наличие разрешения.
+The written course guidance requires instructor approval for generative AI. The original project plan and checklists were prepared with AI assistance. The written instructions request disclosure in Appendix B when these materials are used. The existence of the plan does not establish permission.
